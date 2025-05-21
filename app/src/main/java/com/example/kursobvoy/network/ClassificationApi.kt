@@ -64,6 +64,7 @@ class ClassificationApi {
                 setBody(ClassificationRequest(description))
             }
             Log.d("ClassificationApi", "HTTP статус: ${response.status}")
+
             if (response.status != HttpStatusCode.OK) {
                 val errorBody = response.body<String>()
                 Log.e("ClassificationApi", "Ошибка сервера: $errorBody")
