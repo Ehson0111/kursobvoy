@@ -504,42 +504,15 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.grid.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.Badge
-import androidx.compose.material.BottomSheetScaffold
-import androidx.compose.material.BottomSheetValue
-import androidx.compose.material.Button
-import androidx.compose.material.ButtonDefaults
-import androidx.compose.material.Checkbox
-import androidx.compose.material.CheckboxDefaults
-import androidx.compose.material.ExperimentalMaterialApi
-import androidx.compose.material.Icon
-import androidx.compose.material.IconButton
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
-import androidx.compose.material.TextField
-import androidx.compose.material.TextFieldDefaults
+import androidx.compose.material.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.rememberBottomSheetScaffoldState
-import androidx.compose.material.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -575,11 +548,10 @@ fun CatalogueScreen(
     cartViewModel: CartViewModel,
     catalogueViewModel: CatalogueViewModel
 ) {
-
-    LaunchedEffect(Unit) {
-        catalogueViewModel.testServerConnection()
+    // Обновляем корзину с учётом категорий
+    LaunchedEffect(cartViewModel.cart) {
+        catalogueViewModel.updateCart(cartViewModel.cart, categories)
     }
-
 
     val cart = cartViewModel.cart
     val totalCost: Int = cart.entries.sumOf { (product, count) ->
@@ -608,7 +580,6 @@ fun CatalogueScreen(
     )
     val bottomSheetState = rememberBottomSheetState(initialValue = BottomSheetValue.Collapsed)
 
-    //сотояние ныжнего листа
     LaunchedEffect(isBottomSheetOpen) {
         if (isBottomSheetOpen) {
             bottomSheetState.expand()
@@ -707,9 +678,7 @@ fun CatalogueScreen(
                                 color = Color.White
                             )
                         }
-
                     }
-
                 }
             },
             scaffoldState = rememberBottomSheetScaffoldState(
@@ -721,14 +690,11 @@ fun CatalogueScreen(
             sheetPeekHeight = 0.dp,
             sheetElevation = 8.dp
         ) {
-
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(16.dp)
-            )
-            {
-
+            ) {
                 if (isSearchActive) {
                     Box(
                         modifier = Modifier
@@ -736,7 +702,8 @@ fun CatalogueScreen(
                             .height(68.dp)
                             .background(Color(0xFFFFFFFF))
                     ) {
-                        TextField(value = searchText,
+                        TextField(
+                            value = searchText,
                             modifier = Modifier
                                 .align(CenterStart)
                                 .fillMaxHeight()
@@ -784,25 +751,19 @@ fun CatalogueScreen(
                             .height(60.dp)
                             .background(Color.White)
                     ) {
-
-
-//                        Row() {
-                            IconButton(
-                                onClick = {
-//                                isBottomSheetOpen = !isBottomSheetOpen
-                                },
+                        IconButton(
+                            onClick = {},
+                            modifier = Modifier
+                                .align(CenterStart)
+                        ) {
+                            Icon(
+                                painter = painterResource(id = R.drawable.location),
+                                contentDescription = "Filter",
                                 modifier = Modifier
-                                    .align(CenterStart)
-                            ) {
-                                Icon(
-                                    painter = painterResource(id = R.drawable.location),
-                                    contentDescription = "Filter",
-                                    modifier = Modifier
-                                        .align(Center)
-                                )
-                            }
+                                    .align(Center)
+                            )
+                        }
 
-//                        }
                         if (selectedFilters.isNotEmpty()) {
                             Badge(
                                 modifier = Modifier.then(
@@ -831,17 +792,12 @@ fun CatalogueScreen(
                             }
                         }
 
-//                        Image(
-//                            painter = painterResource(id = R.drawable.logo),
-//                            contentDescription = "Logo",
-//                            modifier = Modifier
-//                                .align(Center)
-//                        )
-
-
-                        Text("Адресс пользователя", modifier = Modifier.align(Center),fontSize = 18.sp, color = Color.Black)
-
-
+                        Text(
+                            "Адрес пользователя",
+                            modifier = Modifier.align(Center),
+                            fontSize = 18.sp,
+                            color = Color.Black
+                        )
                     }
                     Row(
                         modifier = Modifier
@@ -859,18 +815,6 @@ fun CatalogueScreen(
                             ),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-//                        IconButton(
-//                            onClick = { isSearchActive = true },
-//                            modifier = Modifier
-//                                .align(Alignment.CenterEnd)
-//                        ) {
-//                            Icon(
-//                                painter = painterResource(id = R.drawable.search),
-//                                contentDescription = "Search",
-//                                modifier = Modifier.align(Center)
-//                            )
-//                        }
-
                         TextField(
                             value = searchText,
                             onValueChange = { searchText = it },
@@ -895,31 +839,52 @@ fun CatalogueScreen(
                             ),
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                             keyboardActions = KeyboardActions(
-                                onSearch = {
-                                    // Обработка поиска
-//                                    onSearch(searchText)
-                                }
+                                onSearch = {}
                             )
                         )
-//                        Text
                     }
                     Slider(
-                        items = categories, // Список категорий для отображения
-                        selectedCategory = selectedCategory, // Текущая выбранная категория
-                        onItemSelected = { category -> // Обработчик выбора
+                        items = categories,
+                        selectedCategory = selectedCategory,
+                        onItemSelected = { category ->
                             selectedCategory = category
                         }
                     )
                 }
 
-//                addToCart(product,-12)
-                ///Если поиск активен, но запрос пуст — подсказка "Введите название".
-                //
-                //Если есть результаты поиска — показываем сетку найденных товаров.
-                //
-                //Если обычный каталог не пуст — стандартная сетка товаров.
-                //
-                //Иначе — сообщение "Таких блюд нет".
+                // Секция рекомендаций
+                catalogueViewModel.recommendedFirebaseCategory?.let { recommendedCategory ->
+                    Text(
+                        text = "Рекомендуем для вас: ${catalogueViewModel.specialCategory}",
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(16.dp)
+                    )
+                    val recommendedProducts = products.filter { it.category_id == recommendedCategory.id }
+                    if (recommendedProducts.isNotEmpty()) {
+                        LazyVerticalGrid(
+                            if (screenWidth > 500.dp) GridCells.Fixed(4) else GridCells.Fixed(2),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(300.dp)
+                        ) {
+                            items(recommendedProducts) { product ->
+                                CatalogueItem(
+                                    product = product,
+                                    cartViewModel = cartViewModel,
+                                    navController = navController
+                                )
+                            }
+                        }
+                    } else {
+                        Text(
+                            text = "Нет товаров для рекомендации",
+                            fontSize = 16.sp,
+                            color = Color.Gray,
+                            modifier = Modifier.padding(16.dp)
+                        )
+                    }
+                }
 
                 if (filteredProducts.isNotEmpty() && searchText.isEmpty() && isSearchActive) {
                     Box(
@@ -1044,17 +1009,12 @@ fun CatalogueScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .background(Color.Black.copy(alpha = darkOverlayAlphaBg))
-                        .clickable() {
+                        .clickable {
                             selectedFilters = selectedFilters.toMutableSet()
                             isBottomSheetOpen = !isBottomSheetOpen
                         }
-                ) {
-
-                }
+                ) {}
             }
-
         }
     }
-
 }
-

@@ -6,7 +6,9 @@ fun filterProductsByCategory(
     selectedFilters: Set<Int>,
     searchText: String,
 ): List<Product> {
+
     if (selectedFilters.isEmpty()) {
+
         if (searchText.isEmpty()) {
             return products.filter { it.category_id == category.id }
         } else {
@@ -14,9 +16,13 @@ fun filterProductsByCategory(
                 (product.name.contains(searchText, ignoreCase = true) ||
                         product.description.contains(searchText, ignoreCase = true))
             }
-        }
+       }
     } else {
         return products.filter { product ->
+
+            if (category.id==676153){
+
+            }
             product.category_id == category.id && product.tag_ids.any { it in selectedFilters }
         }
     }

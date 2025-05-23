@@ -23,6 +23,7 @@
 //                setBody(ClassificationRequest(description))
 //            }
 //            Log.d("ClassificationApi", "HTTP статус: ${response.status}")
+//
 //            if (response.status != HttpStatusCode.OK) {
 //                val errorBody = response.body<String>()
 //                Log.e("ClassificationApi", "Ошибка сервера: $errorBody")
@@ -37,7 +38,6 @@
 //        }
 //    }
 //}
-
 
 package com.example.kursobvoy.network
 
@@ -63,16 +63,14 @@ class ClassificationApi {
                 contentType(ContentType.Application.Json)
                 setBody(ClassificationRequest(description))
             }
-            Log.d("ClassificationApi", "HTTP статус: ${response.status}")
-
-            if (response.status != HttpStatusCode.OK) {
-                val errorBody = response.body<String>()
-                Log.e("ClassificationApi", "Ошибка сервера: $errorBody")
-                return null
+            if (response.status == HttpStatusCode.OK) {
+                val responseBody: ClassificationResponse = response.body()
+                Log.d("ClassificationApi", "Ответ: ${responseBody.category}")
+                responseBody.category
+            } else {
+                Log.e("ClassificationApi", "Ошибка сервера: ${response.status}")
+                null
             }
-            val responseBody: ClassificationResponse = response.body()
-            Log.d("ClassificationApi", "Десериализованный ответ: $responseBody")
-            responseBody.category
         } catch (e: Exception) {
             Log.e("ClassificationApi", "Ошибка: ${e.message}", e)
             null
