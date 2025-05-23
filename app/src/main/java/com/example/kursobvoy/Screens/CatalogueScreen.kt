@@ -504,15 +504,42 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.grid.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.*
+import androidx.compose.material.Badge
+import androidx.compose.material.BottomSheetScaffold
+import androidx.compose.material.BottomSheetValue
+import androidx.compose.material.Button
+import androidx.compose.material.ButtonDefaults
+import androidx.compose.material.Checkbox
+import androidx.compose.material.CheckboxDefaults
+import androidx.compose.material.ExperimentalMaterialApi
+import androidx.compose.material.Icon
+import androidx.compose.material.IconButton
+import androidx.compose.material.MaterialTheme
+import androidx.compose.material.Text
+import androidx.compose.material.TextField
+import androidx.compose.material.TextFieldDefaults
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.rememberBottomSheetScaffoldState
+import androidx.compose.material.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -546,7 +573,7 @@ fun CatalogueScreen(
     products: List<Product>,
     categories: List<Category>,
     cartViewModel: CartViewModel,
-    catalogueViewModel: CatalogueViewModel
+    catalogueViewModel: CatalogueViewModel,
 ) {
     // Обновляем корзину с учётом категорий
     LaunchedEffect(cartViewModel.cart) {
@@ -851,40 +878,42 @@ fun CatalogueScreen(
                         }
                     )
                 }
-
-                // Секция рекомендаций
-                catalogueViewModel.recommendedFirebaseCategory?.let { recommendedCategory ->
-                    Text(
-                        text = "Рекомендуем для вас: ${catalogueViewModel.specialCategory}",
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(16.dp)
-                    )
-                    val recommendedProducts = products.filter { it.category_id == recommendedCategory.id }
-                    if (recommendedProducts.isNotEmpty()) {
-                        LazyVerticalGrid(
-                            if (screenWidth > 500.dp) GridCells.Fixed(4) else GridCells.Fixed(2),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(300.dp)
-                        ) {
-                            items(recommendedProducts) { product ->
-                                CatalogueItem(
-                                    product = product,
-                                    cartViewModel = cartViewModel,
-                                    navController = navController
-                                )
-                            }
-                        }
-                    } else {
-                        Text(
-                            text = "Нет товаров для рекомендации",
-                            fontSize = 16.sp,
-                            color = Color.Gray,
-                            modifier = Modifier.padding(16.dp)
-                        )
-                    }
-                }
+//                if (selectedCategory.id == 676153) {
+//                    // Секция рекомендаций
+//                    catalogueViewModel.recommendedFirebaseCategory?.let { recommendedCategory ->
+//                        Text(
+//                            text = "Рекомендуем для вас: ${catalogueViewModel.specialCategory}",
+//                            fontSize = 20.sp,
+//                            fontWeight = FontWeight.Bold,
+//                            modifier = Modifier.padding(16.dp)
+//                        )
+//                        val recommendedProducts =
+//                            products.filter { it.category_id == recommendedCategory.id }
+//                        if (recommendedProducts.isNotEmpty()) {
+//                            LazyVerticalGrid(
+//                                if (screenWidth > 500.dp) GridCells.Fixed(4) else GridCells.Fixed(2),
+//                                modifier = Modifier
+//                                    .fillMaxWidth()
+//                                    .height(300.dp)
+//                            ) {
+//                                items(recommendedProducts) { product ->
+//                                    CatalogueItem(
+//                                        product = product,
+//                                        cartViewModel = cartViewModel,
+//                                        navController = navController
+//                                    )
+//                                }
+//                            }
+//                        } else {
+//                            Text(
+//                                text = "Нет товаров для рекомендации",
+//                                fontSize = 16.sp,
+//                                color = Color.Gray,
+//                                modifier = Modifier.padding(16.dp)
+//                            )
+//                        }
+//                    }
+//                }
 
                 if (filteredProducts.isNotEmpty() && searchText.isEmpty() && isSearchActive) {
                     Box(
@@ -930,6 +959,42 @@ fun CatalogueScreen(
                             )
                         }
                     }
+                } else if (selectedCategory.id == 676153) {
+                    // Секция рекомендаций
+                    catalogueViewModel.recommendedFirebaseCategory?.let { recommendedCategory ->
+                        Text(
+                            text = "Рекомендуем для вас: ${catalogueViewModel.specialCategory}",
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(16.dp)
+                        )
+                        val recommendedProducts =
+                            products.filter { it.category_id == recommendedCategory.id }
+                        if (recommendedProducts.isNotEmpty()) {
+                            LazyVerticalGrid(
+                                if (screenWidth > 500.dp) GridCells.Fixed(4) else GridCells.Fixed(2),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(600.dp)
+                            ) {
+                                items(recommendedProducts) { product ->
+                                    CatalogueItem(
+                                        product = product,
+                                        cartViewModel = cartViewModel,
+                                        navController = navController
+                                    )
+                                }
+                            }
+                        } else {
+                            Text(
+                                text = "Нет товаров для рекомендации",
+                                fontSize = 16.sp,
+                                color = Color.Gray,
+                                modifier = Modifier.padding(16.dp)
+                            )
+                        }
+                    }
+
                 } else {
                     Box(
                         modifier = Modifier

@@ -7,6 +7,10 @@ fun filterProductsByCategory(
     searchText: String,
 ): List<Product> {
 
+    if (category.id == 676153) {
+        return emptyList()
+    }
+
     if (selectedFilters.isEmpty()) {
 
         if (searchText.isEmpty()) {
@@ -20,9 +24,9 @@ fun filterProductsByCategory(
     } else {
         return products.filter { product ->
 
-            if (category.id==676153){
-
-            }
+//            if (category.id==676153){
+//
+//            }
             product.category_id == category.id && product.tag_ids.any { it in selectedFilters }
         }
     }

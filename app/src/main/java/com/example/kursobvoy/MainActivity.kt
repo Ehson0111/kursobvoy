@@ -336,9 +336,9 @@ class MainActivity : ComponentActivity() {
                     catalogueViewModel = catalogueViewModel
                 )
             }
-            composable("Model") {
-                Model(navController = navController)
-            }
+//            composable("Model") {
+//                Model(navController = navController)
+//            }
             composable("LandingPage") {
                 LandingPage(navController = navController)
             }
