@@ -960,6 +960,7 @@ fun CatalogueScreen(
                         }
                     }
                 } else if (selectedCategory.id == 676153) {
+
                     // Секция рекомендаций
                     catalogueViewModel.recommendedFirebaseCategory?.let { recommendedCategory ->
                         Text(
@@ -1078,7 +1079,9 @@ fun CatalogueScreen(
                             selectedFilters = selectedFilters.toMutableSet()
                             isBottomSheetOpen = !isBottomSheetOpen
                         }
-                ) {}
+                ) {
+
+                }
             }
         }
     }
