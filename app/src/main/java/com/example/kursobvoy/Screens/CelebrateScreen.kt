@@ -74,7 +74,7 @@ fun CelebrateScreen(navController: NavController, context: Context) {
                         when (target) {
                             AnimationState.Packing -> {
                                 ComposeLottieAnimation(
-                                    animationResId = R.raw.anim_done,
+                                    animationResId = R.raw.celebrate,
                                     modifier = Modifier.align(alignment = Alignment.CenterHorizontally),
                                     onFinish = { animationState = AnimationState.Done }
                                 )

@@ -342,6 +342,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -511,7 +512,7 @@ fun ItemScreen(
                                         .width(56.dp)
                                         .height(56.dp)
                                         .padding(start = 16.dp, top = 16.dp)
-                                        .background(Color(0xFFF15412), RoundedCornerShape(8.dp))
+                                        .background(color = colorResource(R.color.button), RoundedCornerShape(8.dp))
                                         .align(Alignment.TopStart),
                                     onClick = {
                                         if (cartViewModel.getItemCount(product) > 0) {
@@ -539,7 +540,7 @@ fun ItemScreen(
                                         .width(56.dp)
                                         .height(56.dp)
                                         .padding(end = 16.dp, top = 16.dp)
-                                        .background(Color(0xFFF15412), RoundedCornerShape(8.dp))
+                                        .background(colorResource(R.color.button), RoundedCornerShape(8.dp))
                                         .align(Alignment.TopEnd),
                                     onClick = {
                                         cartViewModel.addToCart(product, 1)
@@ -568,9 +569,9 @@ fun ItemScreen(
                                         .fillMaxWidth()
                                         .height(56.dp)
                                         .padding(end = 12.dp, top = 16.dp)
-                                        .background(Color(0xFFF15412), RoundedCornerShape(8.dp)),
+                                        .background(colorResource(R.color.button), RoundedCornerShape(8.dp)),
                                     colors = ButtonDefaults.buttonColors(
-                                        backgroundColor = Color(0xFFF15412)
+                                        backgroundColor = colorResource(R.color.button)
                                     ),
                                     elevation = null
                                 ) {
@@ -602,9 +603,9 @@ fun ItemScreen(
                                         .fillMaxWidth()
                                         .height(56.dp)
                                         .padding(start = 16.dp, end = 16.dp, top = 16.dp)
-                                        .background(Color(0xFFF15412), RoundedCornerShape(8.dp)),
+                                        .background(colorResource(R.color.button), RoundedCornerShape(8.dp)),
                                     colors = ButtonDefaults.buttonColors(
-                                        backgroundColor = Color(0xFFF15412)
+                                        backgroundColor = colorResource(R.color.button)
                                     ),
                                     elevation = null
                                 ) {

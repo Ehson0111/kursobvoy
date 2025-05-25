@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -71,14 +72,537 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.kursobvoy.R
 
-@OptIn(ExperimentalMaterialApi::class)
+
+
+//@OptIn(ExperimentalMaterialApi::class)
+//@Composable
+//fun CatalogueScreen(
+//    navController: NavController,
+//    products: List<Product>,
+//    categories: List<Category>,
+//    cartViewModel: CartViewModel,
+//    catalogueViewModel: CatalogueViewModel,
+//) {
+//    // Обновляем корзину с учётом категорий
+//    LaunchedEffect(cartViewModel.cart) {
+//        catalogueViewModel.updateCart(cartViewModel.cart, categories)
+//    }
+//
+//    val cart = cartViewModel.cart
+//    val totalCost: Int = cart.entries.sumOf { (product, count) ->
+//        product.price_current * count / 100
+//    }
+//    val saleCount: Int = cart.entries.sumOf { (product, count) ->
+//        (product.price_old?.times(count) ?: product.price_current.times(count)) / 100
+//    }
+//
+//    val screenWidth = LocalConfiguration.current.screenWidthDp.dp
+//
+//    var selectedCategory by remember { mutableStateOf(categories.first()) }
+//    var selectedFilters by remember { mutableStateOf<MutableSet<Int>>(mutableSetOf()) }
+//    var isFilterOpen by remember { mutableStateOf(false) }
+//    var isSearchActive by remember { mutableStateOf(false) }
+//    var searchText by remember { mutableStateOf("") }
+//
+//    val filteredProducts =
+//        filterProductsByCategory(products, selectedCategory, selectedFilters.toSet(), searchText)
+//
+//    var isBottomSheetOpen by remember { mutableStateOf(false) }
+//    var darkOverlayAlpha by remember { mutableFloatStateOf(0.0f) }
+//    val darkOverlayAlphaBg by animateFloatAsState(
+//        targetValue = if (isBottomSheetOpen) 0.6f else 0.0f,
+//        label = ""
+//    )
+//    val bottomSheetState = rememberBottomSheetState(initialValue = BottomSheetValue.Collapsed)
+//
+//    LaunchedEffect(isBottomSheetOpen) {
+//        if (isBottomSheetOpen) {
+//            bottomSheetState.expand()
+//            darkOverlayAlpha = 0.6f
+//        } else {
+//            bottomSheetState.collapse()
+//            darkOverlayAlpha = 0.0f
+//        }
+//    }
+//
+//    AppTheme {
+//        Box(modifier = Modifier.fillMaxSize().background(Color(0xFFFFFFFF)),
+//            )
+////            sheetContent = {
+////                AnimatedVisibility(
+////                    visible = isBottomSheetOpen,
+////                    enter = slideInVertically(initialOffsetY = { it }),
+////                    exit = slideOutVertically(targetOffsetY = { it })
+////                ) {
+////                    Column(
+////                        modifier = Modifier
+////                            .height(312.dp)
+////                            .fillMaxWidth()
+////                            .align(CenterHorizontally)
+////                    ) {
+////                        Text(
+////                            text = "Подобрать блюда",
+////                            modifier = Modifier
+////                                .padding(top = 32.dp, start = 24.dp, bottom = 8.dp)
+////                                .fillMaxWidth(),
+////                            style = MaterialTheme.typography.h6.copy(
+////                                fontWeight = FontWeight.Bold,
+////                                color = Color.Black
+////                            )
+////                        )
+////                        val filters = listOf(
+////                            "Без мяса" to 3,
+////                            "Острое" to 2,
+////                            "Со скидкой" to 1
+////                        )
+////                        filters.forEach { (filterName, filterId) ->
+////                            Row(
+////                                verticalAlignment = CenterVertically,
+////                                horizontalArrangement = Arrangement.SpaceBetween,
+////                                modifier = Modifier.clickable {
+////                                    val updatedFilters = selectedFilters.toMutableSet()
+////                                    if (updatedFilters.contains(filterId)) {
+////                                        updatedFilters.remove(filterId)
+////                                    } else {
+////                                        updatedFilters.add(filterId)
+////                                    }
+////                                    selectedFilters = updatedFilters
+////                                }
+////                            ) {
+////                                Text(
+////                                    text = filterName,
+////                                    modifier = Modifier.padding(start = 24.dp),
+////                                    style = MaterialTheme.typography.body1,
+////                                    fontWeight = FontWeight.Normal,
+////                                    color = Color.Black
+////                                )
+////                                Spacer(modifier = Modifier.weight(1f))
+////                                Checkbox(
+////                                    checked = selectedFilters.contains(filterId),
+////                                    onCheckedChange = { isChecked ->
+////                                        val updatedFilters = selectedFilters.toMutableSet()
+////                                        if (isChecked) {
+////                                            updatedFilters.add(filterId)
+////                                        } else {
+////                                            updatedFilters.remove(filterId)
+////                                        }
+////                                        selectedFilters = updatedFilters
+////                                    },
+////                                    modifier = Modifier.padding(end = 16.dp),
+////                                    colors = CheckboxDefaults.colors(checkedColor = colorResource(R.color.button))
+////                                )
+////                            }
+////                        }
+////                        Spacer(modifier = Modifier.height(16.dp))
+////                        Button(
+////                            onClick = {
+////                                selectedFilters = selectedFilters.toMutableSet()
+////                                isBottomSheetOpen = !isBottomSheetOpen
+////                            },
+////                            modifier = Modifier
+////                                .height(56.dp)
+////                                .fillMaxWidth()
+////                                .padding(start = 24.dp, end = 24.dp),
+////                            shape = RoundedCornerShape(8.dp),
+////                            colors = ButtonDefaults.buttonColors(
+////                                backgroundColor = colorResource(R.color.button),
+////                            ),
+////                            elevation = null
+////                        ) {
+////                            Text(
+////                                text = "Закрыть", fontSize = 16.sp,
+////                                color = Color.White
+////                            )
+////                        }
+////                    }
+////                }
+////            },
+////            scaffoldState = rememberBottomSheetScaffoldState(
+////                bottomSheetState = bottomSheetState
+////            ),
+////            sheetShape = RoundedCornerShape(24.dp, 24.dp, 0.dp, 0.dp),
+////            sheetGesturesEnabled = true,
+////            sheetBackgroundColor = Color(0xFFFFFFFF),
+////            sheetPeekHeight = 0.dp,
+////            sheetElevation = 8.dp
+////        ) {
+//            Column(
+//                modifier = Modifier
+//                    .fillMaxSize()
+//                    .padding(16.dp)
+//            ) {
+//                if (isSearchActive) {
+//                    Box(
+//                        modifier = Modifier
+//                            .fillMaxWidth()
+//                            .height(68.dp)
+//                            .background(Color(0xFFFFFFFF))
+//                    ) {
+//                        TextField(
+//                            value = searchText,
+//                            modifier = Modifier
+//                                .align(CenterStart)
+//                                .fillMaxHeight()
+//                                .padding(top = 16.dp),
+//                            onValueChange = { searchText = it },
+//                            colors = TextFieldDefaults.textFieldColors(
+//                                backgroundColor = Color(0xFFFFFFFF),
+//                                placeholderColor = Color(0XFF888D91),
+//                                leadingIconColor = colorResource(R.color.button),
+//                                textColor = Color.Black,
+//                                focusedIndicatorColor = Color.Transparent,
+//                                unfocusedIndicatorColor = Color.Transparent,
+//                                cursorColor = Color(0XFF888D91),
+//                            ),
+//                            leadingIcon = {
+//                                IconButton(
+//                                    onClick = {
+//                                        isSearchActive = false
+//                                        searchText = ""
+//                                    },
+//                                    modifier = Modifier
+//                                        .align(Center)
+//                                        .size(24.dp)
+//                                ) {
+//                                    Icon(
+//                                        imageVector = Icons.Default.ArrowBack,
+//                                        contentDescription = "Search",
+//                                        modifier = Modifier.align(CenterStart)
+//                                    )
+//                                }
+//                            },
+//                            placeholder = {
+//                                Text(
+//                                    text = "Найти блюдо",
+//                                    fontSize = 16.sp,
+//                                    modifier = Modifier.align(Center)
+//                                )
+//                            }
+//                        )
+//                    }
+//                } else {
+//                    Box(
+//                        modifier = Modifier
+//                            .fillMaxWidth()
+//                            .height(60.dp)
+//                            .background(Color.White)
+//                    ) {
+//                        IconButton(
+//                            onClick = {},
+//                            modifier = Modifier
+//                                .align(CenterStart)
+//                        ) {
+//                            Icon(
+//                                painter = painterResource(id = R.drawable.location),
+//                                contentDescription = "Filter",
+//                                modifier = Modifier
+//                                    .align(Center)
+//                            )
+//                        }
+//
+//                        if (selectedFilters.isNotEmpty()) {
+//                            Badge(
+//                                modifier = Modifier.then(
+//                                    Modifier
+//                                        .padding(start = 32.dp, top = 10.dp)
+//                                        .size(16.dp)
+//                                        .background(
+//                                            color = colorResource(R.color.button),
+//                                            CircleShape
+//                                        )
+//                                ),
+//                                backgroundColor = colorResource(R.color.button),
+//                            ) {
+//                                Box(
+//                                    modifier = Modifier
+//                                        .align(CenterVertically)
+//                                ) {
+//                                    Text(
+//                                        text = selectedFilters.size.toString(),
+//                                        color = Color.White,
+//                                        fontWeight = FontWeight.Bold,
+//                                        fontSize = 10.sp,
+//                                        modifier = Modifier.align(Center)
+//                                    )
+//                                }
+//                            }
+//                        }
+//
+//                        Text(
+//                            "Адрес пользователя",
+//                            modifier = Modifier.align(Center),
+//                            fontSize = 18.sp,
+//                            color = Color.Black
+//                        )
+//                    }
+//                    Row(
+//                        modifier = Modifier
+//                            .fillMaxWidth()
+//                            .padding(horizontal = 16.dp, vertical = 8.dp)
+//                            .height(56.dp)
+//                            .background(
+//                                color = MaterialTheme.colors.surface,
+//                                shape = RoundedCornerShape(28.dp)
+//                            )
+//                            .border(
+//                                width = 1.dp,
+//                                color = MaterialTheme.colors.onSurface.copy(alpha = 0.12f),
+//                                shape = RoundedCornerShape(28.dp)
+//                            ),
+//                        verticalAlignment = Alignment.CenterVertically
+//                    ) {
+//                        TextField(
+//                            value = searchText,
+//                            onValueChange = { searchText = it },
+//                            modifier = Modifier
+//                                .weight(1f)
+//                                .fillMaxHeight(),
+//                            placeholder = {
+//                                Text(
+//                                    text = "Найти продукты...",
+//                                    color = MaterialTheme.colors.onSurface.copy(alpha = 0.4f)
+//                                )
+//                            },
+//                            colors = TextFieldDefaults.textFieldColors(
+//                                backgroundColor = Color.Transparent,
+//                                focusedIndicatorColor = Color.Transparent,
+//                                unfocusedIndicatorColor = Color.Transparent,
+//                                cursorColor = MaterialTheme.colors.primary
+//                            ),
+//                            singleLine = true,
+//                            textStyle = MaterialTheme.typography.body1.copy(
+//                                color = MaterialTheme.colors.onSurface
+//                            ),
+//                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+//                            keyboardActions = KeyboardActions(
+//                                onSearch = {}
+//                            )
+//                        )
+//                    }
+//                    Slider(
+//                        items = categories,
+//                        selectedCategory = selectedCategory,
+//                        onItemSelected = { category ->
+//                            selectedCategory = category
+//                        }
+//                    )
+//                }
+////                if (selectedCategory.id == 676153) {
+////                    // Секция рекомендаций
+////                    catalogueViewModel.recommendedFirebaseCategory?.let { recommendedCategory ->
+////                        Text(
+////                            text = "Рекомендуем для вас: ${catalogueViewModel.specialCategory}",
+////                            fontSize = 20.sp,
+////                            fontWeight = FontWeight.Bold,
+////                            modifier = Modifier.padding(16.dp)
+////                        )
+////                        val recommendedProducts =
+////                            products.filter { it.category_id == recommendedCategory.id }
+////                        if (recommendedProducts.isNotEmpty()) {
+////                            LazyVerticalGrid(
+////                                if (screenWidth > 500.dp) GridCells.Fixed(4) else GridCells.Fixed(2),
+////                                modifier = Modifier
+////                                    .fillMaxWidth()
+////                                    .height(300.dp)
+////                            ) {
+////                                items(recommendedProducts) { product ->
+////                                    CatalogueItem(
+////                                        product = product,
+////                                        cartViewModel = cartViewModel,
+////                                        navController = navController
+////                                    )
+////                                }
+////                            }
+////                        } else {
+////                            Text(
+////                                text = "Нет товаров для рекомендации",
+////                                fontSize = 16.sp,
+////                                color = Color.Gray,
+////                                modifier = Modifier.padding(16.dp)
+////                            )
+////                        }
+////                    }
+////                }
+//
+//                if (filteredProducts.isNotEmpty() && searchText.isEmpty() && isSearchActive) {
+//                    Box(
+//                        modifier = Modifier
+//                            .fillMaxSize()
+//                    ) {
+//                        Text(
+//                            text = "Введите название блюда, \n" +
+//                                    "которое ищете",
+//                            fontSize = 16.sp,
+//                            textAlign = TextAlign.Center,
+//                            modifier = Modifier.align(Center),
+//                            color = Color.Gray
+//                        )
+//                    }
+//                } else if (filteredProducts.isNotEmpty() && searchText.isNotEmpty() && isSearchActive) {
+//                    LazyVerticalGrid(
+//                        if (screenWidth > 500.dp) GridCells.Fixed(4) else GridCells.Fixed(2),
+//                        modifier = if (totalCost > 0) Modifier
+//                            .fillMaxSize()
+//                            .padding(bottom = 72.dp) else Modifier.fillMaxSize()
+//                    ) {
+//                        items(filteredProducts) { product ->
+//                            CatalogueItem(
+//                                product = product,
+//                                cartViewModel = cartViewModel,
+//                                navController = navController
+//                            )
+//                        }
+//                    }
+//                } else if (filteredProducts.isNotEmpty()) {
+//                    LazyVerticalGrid(
+//                        if (screenWidth > 500.dp) GridCells.Fixed(4) else GridCells.Fixed(2),
+//                        modifier = if (totalCost > 0) Modifier
+//                            .fillMaxSize()
+//                            .padding(bottom = 72.dp) else Modifier.fillMaxSize()
+//                    ) {
+//                        items(filteredProducts) { product ->
+//                            CatalogueItem(
+//                                product = product,
+//                                cartViewModel = cartViewModel,
+//                                navController = navController
+//                            )
+//                        }
+//                    }
+//                } else if (selectedCategory.id == 676153) {
+//
+//                    // Секция рекомендаций
+//                    catalogueViewModel.recommendedFirebaseCategory?.let { recommendedCategory ->
+//                        Text(
+//                            text = "Рекомендуем для вас: ${catalogueViewModel.specialCategory}",
+//                            fontSize = 20.sp,
+//                            fontWeight = FontWeight.Bold,
+//                            modifier = Modifier.padding(16.dp)
+//                        )
+//                        val recommendedProducts =
+//                            products.filter { it.category_id == recommendedCategory.id }
+//                        if (recommendedProducts.isNotEmpty()) {
+//                            LazyVerticalGrid(
+//                                if (screenWidth > 500.dp) GridCells.Fixed(4) else GridCells.Fixed(2),
+//                                modifier = Modifier
+//                                    .fillMaxWidth()
+//                                    .height(600.dp)
+//                            ) {
+//                                items(recommendedProducts) { product ->
+//                                    CatalogueItem(
+//                                        product = product,
+//                                        cartViewModel = cartViewModel,
+//                                        navController = navController
+//                                    )
+//                                }
+//                            }
+//                        } else {
+//                            Text(
+//                                text = "Нет товаров для рекомендации",
+//                                fontSize = 16.sp,
+//                                color = Color.Gray,
+//                                modifier = Modifier.padding(16.dp)
+//                            )
+//                        }
+//                    }
+//
+//                } else {
+//                    Box(
+//                        modifier = Modifier
+//                            .fillMaxSize()
+//                    ) {
+//                        Text(
+//                            text = "Таких блюд нет :(\nПопробуйте изменить фильтры",
+//                            fontSize = 16.sp,
+//                            textAlign = TextAlign.Center,
+//                            modifier = Modifier.align(Center),
+//                            color = Color.Gray
+//                        )
+//                    }
+//                }
+//            }
+//
+//            if (totalCost > 0) {
+//                Row(
+//                    modifier = Modifier.fillMaxSize(),
+//                    verticalAlignment = Alignment.Bottom
+//                ) {
+//                    Box(
+//                        modifier = Modifier
+//                            .height(72.dp)
+//                            .fillMaxWidth()
+//                            .background(Color.White)
+//                    ) {
+//                        Button(
+//                            onClick = {
+//                                navController.navigate("cart")
+//                            },
+//                            modifier = Modifier
+//                                .fillMaxWidth()
+//                                .height(56.dp)
+//                                .padding(start = 16.dp, end = 16.dp)
+//                                .background(
+//                                    colorResource(R.color.button),
+//                                    RoundedCornerShape(8.dp)
+//                                ),
+//                            colors = ButtonDefaults.buttonColors(colorResource(R.color.button)),
+//                            elevation = null,
+//                            shape = RoundedCornerShape(8.dp)
+//                        ) {
+//                            Icon(
+//                                painter = painterResource(R.drawable.cart),
+//                                contentDescription = "Cart",
+//                                modifier = Modifier
+//                                    .align(CenterVertically)
+//                                    .size(25.dp)
+//                                    .padding(end = 8.dp),
+//                                tint = Color.White
+//                            )
+//                            Text(
+//                                "$totalCost ₽",
+//                                color = Color.White,
+//                                fontWeight = FontWeight.SemiBold,
+//                                fontSize = 16.sp
+//                            )
+//                            if (totalCost != saleCount) Text(
+//                                "$saleCount ₽",
+//                                modifier = Modifier.padding(start = 8.dp),
+//                                color = Color(0x99FFFFFF),
+//                                fontSize = 14.sp,
+//                                textDecoration = TextDecoration.LineThrough
+//                            )
+//                        }
+//                    }
+//                }
+//            }
+//
+//            AnimatedVisibility(
+//                visible = isBottomSheetOpen,
+//                enter = fadeIn(),
+//                exit = fadeOut()
+//            ) {
+//                Row(
+//                    modifier = Modifier
+//                        .fillMaxSize()
+//                        .background(Color.Black.copy(alpha = darkOverlayAlphaBg))
+//                        .clickable {
+//                            selectedFilters = selectedFilters.toMutableSet()
+//                            isBottomSheetOpen = !isBottomSheetOpen
+//                        }
+//                ) {
+//
+//                }
+//            }
+//        }
+//    }
+////}
+
 @Composable
 fun CatalogueScreen(
     navController: NavController,
     products: List<Product>,
     categories: List<Category>,
     cartViewModel: CartViewModel,
-    catalogueViewModel: CatalogueViewModel,
+    catalogueViewModel: CatalogueViewModel
 ) {
     // Обновляем корзину с учётом категорий
     LaunchedEffect(cartViewModel.cart) {
@@ -101,128 +625,17 @@ fun CatalogueScreen(
     var isSearchActive by remember { mutableStateOf(false) }
     var searchText by remember { mutableStateOf("") }
 
-    val filteredProducts =
-        filterProductsByCategory(products, selectedCategory, selectedFilters.toSet(), searchText)
-
-    var isBottomSheetOpen by remember { mutableStateOf(false) }
-    var darkOverlayAlpha by remember { mutableFloatStateOf(0.0f) }
-    val darkOverlayAlphaBg by animateFloatAsState(
-        targetValue = if (isBottomSheetOpen) 0.6f else 0.0f,
-        label = ""
+    // Фильтруем продукты с учетом ViewModel
+    val filteredProducts = filterProductsByCategory(
+        products,
+        selectedCategory,
+        selectedFilters.toSet(),
+        searchText,
+        catalogueViewModel
     )
-    val bottomSheetState = rememberBottomSheetState(initialValue = BottomSheetValue.Collapsed)
-
-    LaunchedEffect(isBottomSheetOpen) {
-        if (isBottomSheetOpen) {
-            bottomSheetState.expand()
-            darkOverlayAlpha = 0.6f
-        } else {
-            bottomSheetState.collapse()
-            darkOverlayAlpha = 0.0f
-        }
-    }
 
     AppTheme {
-        Box(modifier = Modifier.fillMaxSize().background(Color(0xFFFFFFFF)),
-            )
-//            sheetContent = {
-//                AnimatedVisibility(
-//                    visible = isBottomSheetOpen,
-//                    enter = slideInVertically(initialOffsetY = { it }),
-//                    exit = slideOutVertically(targetOffsetY = { it })
-//                ) {
-//                    Column(
-//                        modifier = Modifier
-//                            .height(312.dp)
-//                            .fillMaxWidth()
-//                            .align(CenterHorizontally)
-//                    ) {
-//                        Text(
-//                            text = "Подобрать блюда",
-//                            modifier = Modifier
-//                                .padding(top = 32.dp, start = 24.dp, bottom = 8.dp)
-//                                .fillMaxWidth(),
-//                            style = MaterialTheme.typography.h6.copy(
-//                                fontWeight = FontWeight.Bold,
-//                                color = Color.Black
-//                            )
-//                        )
-//                        val filters = listOf(
-//                            "Без мяса" to 3,
-//                            "Острое" to 2,
-//                            "Со скидкой" to 1
-//                        )
-//                        filters.forEach { (filterName, filterId) ->
-//                            Row(
-//                                verticalAlignment = CenterVertically,
-//                                horizontalArrangement = Arrangement.SpaceBetween,
-//                                modifier = Modifier.clickable {
-//                                    val updatedFilters = selectedFilters.toMutableSet()
-//                                    if (updatedFilters.contains(filterId)) {
-//                                        updatedFilters.remove(filterId)
-//                                    } else {
-//                                        updatedFilters.add(filterId)
-//                                    }
-//                                    selectedFilters = updatedFilters
-//                                }
-//                            ) {
-//                                Text(
-//                                    text = filterName,
-//                                    modifier = Modifier.padding(start = 24.dp),
-//                                    style = MaterialTheme.typography.body1,
-//                                    fontWeight = FontWeight.Normal,
-//                                    color = Color.Black
-//                                )
-//                                Spacer(modifier = Modifier.weight(1f))
-//                                Checkbox(
-//                                    checked = selectedFilters.contains(filterId),
-//                                    onCheckedChange = { isChecked ->
-//                                        val updatedFilters = selectedFilters.toMutableSet()
-//                                        if (isChecked) {
-//                                            updatedFilters.add(filterId)
-//                                        } else {
-//                                            updatedFilters.remove(filterId)
-//                                        }
-//                                        selectedFilters = updatedFilters
-//                                    },
-//                                    modifier = Modifier.padding(end = 16.dp),
-//                                    colors = CheckboxDefaults.colors(checkedColor = colorResource(R.color.button))
-//                                )
-//                            }
-//                        }
-//                        Spacer(modifier = Modifier.height(16.dp))
-//                        Button(
-//                            onClick = {
-//                                selectedFilters = selectedFilters.toMutableSet()
-//                                isBottomSheetOpen = !isBottomSheetOpen
-//                            },
-//                            modifier = Modifier
-//                                .height(56.dp)
-//                                .fillMaxWidth()
-//                                .padding(start = 24.dp, end = 24.dp),
-//                            shape = RoundedCornerShape(8.dp),
-//                            colors = ButtonDefaults.buttonColors(
-//                                backgroundColor = colorResource(R.color.button),
-//                            ),
-//                            elevation = null
-//                        ) {
-//                            Text(
-//                                text = "Закрыть", fontSize = 16.sp,
-//                                color = Color.White
-//                            )
-//                        }
-//                    }
-//                }
-//            },
-//            scaffoldState = rememberBottomSheetScaffoldState(
-//                bottomSheetState = bottomSheetState
-//            ),
-//            sheetShape = RoundedCornerShape(24.dp, 24.dp, 0.dp, 0.dp),
-//            sheetGesturesEnabled = true,
-//            sheetBackgroundColor = Color(0xFFFFFFFF),
-//            sheetPeekHeight = 0.dp,
-//            sheetElevation = 8.dp
-//        ) {
+        Box(modifier = Modifier.fillMaxSize().background(Color(0xFFFFFFFF))) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -238,18 +651,18 @@ fun CatalogueScreen(
                         TextField(
                             value = searchText,
                             modifier = Modifier
-                                .align(CenterStart)
+                                .align(Alignment.CenterStart)
                                 .fillMaxHeight()
                                 .padding(top = 16.dp),
                             onValueChange = { searchText = it },
                             colors = TextFieldDefaults.textFieldColors(
                                 backgroundColor = Color(0xFFFFFFFF),
-                                placeholderColor = Color(0XFF888D91),
+                                placeholderColor = Color(0xFF888D91),
                                 leadingIconColor = colorResource(R.color.button),
                                 textColor = Color.Black,
                                 focusedIndicatorColor = Color.Transparent,
                                 unfocusedIndicatorColor = Color.Transparent,
-                                cursorColor = Color(0XFF888D91),
+                                cursorColor = Color(0xFF888D91)
                             ),
                             leadingIcon = {
                                 IconButton(
@@ -258,13 +671,13 @@ fun CatalogueScreen(
                                         searchText = ""
                                     },
                                     modifier = Modifier
-                                        .align(Center)
+                                        .align(Alignment.Center)
                                         .size(24.dp)
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.ArrowBack,
-                                        contentDescription = "Search",
-                                        modifier = Modifier.align(CenterStart)
+                                        contentDescription = "Back",
+                                        modifier = Modifier.align(Alignment.CenterStart)
                                     )
                                 }
                             },
@@ -272,12 +685,13 @@ fun CatalogueScreen(
                                 Text(
                                     text = "Найти блюдо",
                                     fontSize = 16.sp,
-                                    modifier = Modifier.align(Center)
+                                    modifier = Modifier.align(Alignment.Center)
                                 )
                             }
                         )
                     }
                 } else {
+                    // UI для выбора адреса, фильтров и категорий (без изменений)
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -286,52 +700,42 @@ fun CatalogueScreen(
                     ) {
                         IconButton(
                             onClick = {},
-                            modifier = Modifier
-                                .align(CenterStart)
+                            modifier = Modifier.align(Alignment.CenterStart)
                         ) {
                             Icon(
                                 painter = painterResource(id = R.drawable.location),
-                                contentDescription = "Filter",
-                                modifier = Modifier
-                                    .align(Center)
+                                contentDescription = "Location",
+                                modifier = Modifier.align(Alignment.Center)
                             )
                         }
 
                         if (selectedFilters.isNotEmpty()) {
                             Badge(
-                                modifier = Modifier.then(
-                                    Modifier
-                                        .padding(start = 32.dp, top = 10.dp)
-                                        .size(16.dp)
-                                        .background(
-                                            color = colorResource(R.color.button),
-                                            CircleShape
-                                        )
-                                ),
-                                backgroundColor = colorResource(R.color.button),
+                                modifier = Modifier
+                                    .padding(start = 32.dp, top = 10.dp)
+                                    .size(16.dp)
+                                    .background(colorResource(R.color.button), CircleShape),
+                                backgroundColor = colorResource(R.color.button)
                             ) {
-                                Box(
-                                    modifier = Modifier
-                                        .align(CenterVertically)
-                                ) {
-                                    Text(
-                                        text = selectedFilters.size.toString(),
-                                        color = Color.White,
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = 10.sp,
-                                        modifier = Modifier.align(Center)
-                                    )
-                                }
+                                Text(
+                                    text = selectedFilters.size.toString(),
+                                    color = Color.White,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 10.sp,
+//                                    modifier = Modifier.align(Alignment.Center)
+
+                                )
                             }
                         }
 
                         Text(
                             "Адрес пользователя",
-                            modifier = Modifier.align(Center),
+                            modifier = Modifier.align(Alignment.Center),
                             fontSize = 18.sp,
                             color = Color.Black
                         )
                     }
+
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -371,11 +775,10 @@ fun CatalogueScreen(
                                 color = MaterialTheme.colors.onSurface
                             ),
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                            keyboardActions = KeyboardActions(
-                                onSearch = {}
-                            )
+                            keyboardActions = KeyboardActions(onSearch = {})
                         )
                     }
+
                     Slider(
                         items = categories,
                         selectedCategory = selectedCategory,
@@ -384,75 +787,11 @@ fun CatalogueScreen(
                         }
                     )
                 }
-//                if (selectedCategory.id == 676153) {
-//                    // Секция рекомендаций
-//                    catalogueViewModel.recommendedFirebaseCategory?.let { recommendedCategory ->
-//                        Text(
-//                            text = "Рекомендуем для вас: ${catalogueViewModel.specialCategory}",
-//                            fontSize = 20.sp,
-//                            fontWeight = FontWeight.Bold,
-//                            modifier = Modifier.padding(16.dp)
-//                        )
-//                        val recommendedProducts =
-//                            products.filter { it.category_id == recommendedCategory.id }
-//                        if (recommendedProducts.isNotEmpty()) {
-//                            LazyVerticalGrid(
-//                                if (screenWidth > 500.dp) GridCells.Fixed(4) else GridCells.Fixed(2),
-//                                modifier = Modifier
-//                                    .fillMaxWidth()
-//                                    .height(300.dp)
-//                            ) {
-//                                items(recommendedProducts) { product ->
-//                                    CatalogueItem(
-//                                        product = product,
-//                                        cartViewModel = cartViewModel,
-//                                        navController = navController
-//                                    )
-//                                }
-//                            }
-//                        } else {
-//                            Text(
-//                                text = "Нет товаров для рекомендации",
-//                                fontSize = 16.sp,
-//                                color = Color.Gray,
-//                                modifier = Modifier.padding(16.dp)
-//                            )
-//                        }
-//                    }
-//                }
 
-                if (filteredProducts.isNotEmpty() && searchText.isEmpty() && isSearchActive) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                    ) {
-                        Text(
-                            text = "Введите название блюда, \n" +
-                                    "которое ищете",
-                            fontSize = 16.sp,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.align(Center),
-                            color = Color.Gray
-                        )
-                    }
-                } else if (filteredProducts.isNotEmpty() && searchText.isNotEmpty() && isSearchActive) {
+                // Отображение продуктов или рекомендаций
+                if (filteredProducts.isNotEmpty()) {
                     LazyVerticalGrid(
-                        if (screenWidth > 500.dp) GridCells.Fixed(4) else GridCells.Fixed(2),
-                        modifier = if (totalCost > 0) Modifier
-                            .fillMaxSize()
-                            .padding(bottom = 72.dp) else Modifier.fillMaxSize()
-                    ) {
-                        items(filteredProducts) { product ->
-                            CatalogueItem(
-                                product = product,
-                                cartViewModel = cartViewModel,
-                                navController = navController
-                            )
-                        }
-                    }
-                } else if (filteredProducts.isNotEmpty()) {
-                    LazyVerticalGrid(
-                        if (screenWidth > 500.dp) GridCells.Fixed(4) else GridCells.Fixed(2),
+                        columns = if (screenWidth > 500.dp) GridCells.Fixed(4) else GridCells.Fixed(2),
                         modifier = if (totalCost > 0) Modifier
                             .fillMaxSize()
                             .padding(bottom = 72.dp) else Modifier.fillMaxSize()
@@ -466,58 +805,65 @@ fun CatalogueScreen(
                         }
                     }
                 } else if (selectedCategory.id == 676153) {
-
-                    // Секция рекомендаций
+                    // Секция рекомендаций для "Особой категории"
                     catalogueViewModel.recommendedFirebaseCategory?.let { recommendedCategory ->
-                        Text(
-                            text = "Рекомендуем для вас: ${catalogueViewModel.specialCategory}",
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(16.dp)
-                        )
-                        val recommendedProducts =
-                            products.filter { it.category_id == recommendedCategory.id }
-                        if (recommendedProducts.isNotEmpty()) {
-                            LazyVerticalGrid(
-                                if (screenWidth > 500.dp) GridCells.Fixed(4) else GridCells.Fixed(2),
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(600.dp)
-                            ) {
-                                items(recommendedProducts) { product ->
-                                    CatalogueItem(
-                                        product = product,
-                                        cartViewModel = cartViewModel,
-                                        navController = navController
-                                    )
-                                }
-                            }
-                        } else {
+                        Column {
                             Text(
-                                text = "Нет товаров для рекомендации",
-                                fontSize = 16.sp,
-                                color = Color.Gray,
+                                text = "Рекомендуем для вас: ${catalogueViewModel.specialCategory ?: "Не определено"}",
+                                fontSize = 20.sp,
+                                fontWeight = FontWeight.Bold,
                                 modifier = Modifier.padding(16.dp)
                             )
-                        }
-                    }
 
-                } else {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                    ) {
+                            val recommendedProducts = products.filter { it.category_id == recommendedCategory.id }
+
+                            if (recommendedProducts.isNotEmpty()) {
+                                LazyVerticalGrid(
+                                    columns = if (screenWidth > 500.dp) GridCells.Fixed(4) else GridCells.Fixed(2),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .heightIn(min = 200.dp)
+                                ) {
+                                    items(recommendedProducts) { product ->
+                                        CatalogueItem(
+                                            product = product,
+                                            cartViewModel = cartViewModel,
+                                            navController = navController
+                                        )
+                                    }
+                                }
+                            } else {
+                                Text(
+                                    text = "Нет товаров для рекомендации",
+                                    fontSize = 16.sp,
+                                    color = Color.Gray,
+                                    modifier = Modifier.padding(16.dp)
+                                )
+                            }
+                        }
+                    } ?: run {
                         Text(
-                            text = "Таких блюд нет :(\nПопробуйте изменить фильтры",
+                            text = if (cartViewModel.cart.isEmpty()) {
+                                "Добавьте товары в корзину для рекомендаций"
+                            } else {
+                                "Рекомендации загружаются..."
+                            },
                             fontSize = 16.sp,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.align(Center),
-                            color = Color.Gray
+                            color = Color.Gray,
+                            modifier = Modifier.padding(16.dp)
                         )
                     }
+                } else {
+                    Text(
+                        text = "Нет товаров в выбранной категории",
+                        fontSize = 16.sp,
+                        color = Color.Gray,
+                        modifier = Modifier.padding(16.dp)
+                    )
                 }
             }
 
+            // Кнопка корзины (без изменений)
             if (totalCost > 0) {
                 Row(
                     modifier = Modifier.fillMaxSize(),
@@ -530,17 +876,12 @@ fun CatalogueScreen(
                             .background(Color.White)
                     ) {
                         Button(
-                            onClick = {
-                                navController.navigate("cart")
-                            },
+                            onClick = { navController.navigate("cart") },
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(56.dp)
                                 .padding(start = 16.dp, end = 16.dp)
-                                .background(
-                                    colorResource(R.color.button),
-                                    RoundedCornerShape(8.dp)
-                                ),
+                                .background(colorResource(R.color.button), RoundedCornerShape(8.dp)),
                             colors = ButtonDefaults.buttonColors(colorResource(R.color.button)),
                             elevation = null,
                             shape = RoundedCornerShape(8.dp)
@@ -549,7 +890,7 @@ fun CatalogueScreen(
                                 painter = painterResource(R.drawable.cart),
                                 contentDescription = "Cart",
                                 modifier = Modifier
-                                    .align(CenterVertically)
+                                    .align(Alignment.CenterVertically)
                                     .size(25.dp)
                                     .padding(end = 8.dp),
                                 tint = Color.White
@@ -560,35 +901,19 @@ fun CatalogueScreen(
                                 fontWeight = FontWeight.SemiBold,
                                 fontSize = 16.sp
                             )
-                            if (totalCost != saleCount) Text(
-                                "$saleCount ₽",
-                                modifier = Modifier.padding(start = 8.dp),
-                                color = Color(0x99FFFFFF),
-                                fontSize = 14.sp,
-                                textDecoration = TextDecoration.LineThrough
-                            )
+                            if (totalCost != saleCount) {
+                                Text(
+                                    "$saleCount ₽",
+                                    modifier = Modifier.padding(start = 8.dp),
+                                    color = Color(0x99FFFFFF),
+                                    fontSize = 14.sp,
+                                    textDecoration = TextDecoration.LineThrough
+                                )
+                            }
                         }
                     }
                 }
             }
-
-            AnimatedVisibility(
-                visible = isBottomSheetOpen,
-                enter = fadeIn(),
-                exit = fadeOut()
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(Color.Black.copy(alpha = darkOverlayAlphaBg))
-                        .clickable {
-                            selectedFilters = selectedFilters.toMutableSet()
-                            isBottomSheetOpen = !isBottomSheetOpen
-                        }
-                ) {
-
-                }
-            }
         }
     }
-//}
+}

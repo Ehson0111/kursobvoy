@@ -53,32 +53,27 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.kursobvoy.network.ClassificationApi
 import kotlinx.coroutines.launch
-
 class CatalogueViewModel : ViewModel() {
     private var _selectedFilters by mutableStateOf<Set<Int>>(emptySet())
     val selectedFilters: Set<Int>
         get() = _selectedFilters
 
-    // Храним особую категорию (Обед, Ужин, Завтрак, Праздник)
     private var _specialCategory by mutableStateOf<String?>(null)
     val specialCategory: String?
         get() = _specialCategory
 
-    // Храним Firebase категорию для рекомендаций
     private var _recommendedFirebaseCategory by mutableStateOf<Category?>(null)
     val recommendedFirebaseCategory: Category?
         get() = _recommendedFirebaseCategory
 
     private val classificationApi = ClassificationApi()
 
-    // Храним классификации товаров в корзине (в памяти)
     private val cartClassifications = mutableMapOf<Int, String>() // productId -> category
 
     fun updateFilters(newFilters: Set<Int>) {
         _selectedFilters = newFilters
     }
 
-    // Классифицируем товар
     fun classifyProduct(product: Product) {
         viewModelScope.launch {
             try {
@@ -87,6 +82,8 @@ class CatalogueViewModel : ViewModel() {
                     cartClassifications[product.id] = category
                     Log.d("CatalogueViewModel", "Классификация для productId=${product.id}: $category")
                     updateSpecialCategory()
+                } else {
+                    Log.w("CatalogueViewModel", "Классификация не удалась для productId=${product.id}")
                 }
             } catch (e: Exception) {
                 Log.e("CatalogueViewModel", "Ошибка классификации productId=${product.id}: ${e.message}")
@@ -94,7 +91,6 @@ class CatalogueViewModel : ViewModel() {
         }
     }
 
-    // Обновляем корзину и пересчитываем особую категорию
     fun updateCart(cart: Map<Product, Int>, categories: List<Category>) {
         viewModelScope.launch {
             cartClassifications.clear()
@@ -109,31 +105,29 @@ class CatalogueViewModel : ViewModel() {
         }
     }
 
-    // Определяем особую категорию и связываем с Firebase
     private fun updateSpecialCategory(categories: List<Category> = emptyList()) {
         if (cartClassifications.isEmpty()) {
             _specialCategory = null
             _recommendedFirebaseCategory = null
+            Log.d("CatalogueViewModel", "Корзина пуста, рекомендации сброшены")
             return
         }
 
-        // Подсчитываем количество товаров по категориям
         val categoryCounts = cartClassifications.values.groupingBy { it }.eachCount()
         Log.d("CatalogueViewModel", "Подсчёт категорий: $categoryCounts")
 
-        // Выбираем категорию с максимальным количеством
         val dominantCategory = categoryCounts.maxByOrNull { it.value }?.key
         _specialCategory = dominantCategory
         Log.d("CatalogueViewModel", "Особая категория: $dominantCategory")
 
-        // Сопоставляем с Firebase категорией
         if (dominantCategory != null && categories.isNotEmpty()) {
             _recommendedFirebaseCategory = mapToFirebaseCategory(dominantCategory, categories)
             Log.d("CatalogueViewModel", "Рекомендуемая Firebase категория: $_recommendedFirebaseCategory")
+        } else {
+            _recommendedFirebaseCategory = null
         }
     }
 
-    // Сопоставление классификации с Firebase категориями
     private fun mapToFirebaseCategory(classification: String, categories: List<Category>): Category? {
         return when (classification) {
             "Обед" -> categories.firstOrNull { it.id == 676173 } // Бизнес ланчи

@@ -67,7 +67,7 @@ fun CartScreen(navController: NavController, cartViewModel: CartViewModel) {
                         ) {
                             Icon(
                                 imageVector = Icons.Default.ArrowBack,
-                                tint = Color(0xFFF15412),
+                                tint = colorResource(R.color.button),
                                 contentDescription = "Back"
                             )
                         }
