@@ -43,6 +43,10 @@ fun filterProductsByCategory(
         val specialCategoryProductIds = catalogueViewModel.getProductsForSpecialCategory()
         return products.filter { it.id in specialCategoryProductIds }
     }
+    if (category.id == 1) {
+//        val specialCategoryProductIds = catalogueViewModel.getProductsForSpecialCategory()
+        return products.toList()
+    }
 
     // Логика для остальных категорий
     if (selectedFilters.isEmpty()) {

@@ -320,9 +320,12 @@ class MainActivity : ComponentActivity() {
             factory = CartViewModelFactory(catalogueViewModel)
         )
 
-        NavHost(navController = navController, startDestination = "splash") {
+        NavHost(navController = navController, startDestination = "MapScreen") {
             composable("SignUp") {
                 SignUp(navController = navController)
+            }
+            composable("MapScreen") {
+                MapScreen(navController = navController)
             }
             composable("SignIn") {
                 SignIn(navController = navController)
@@ -348,6 +351,9 @@ class MainActivity : ComponentActivity() {
             }
             composable("LandingPage") {
                 LandingPage(navController = navController)
+            }
+            composable("MapScreen") {
+                MapScreen(navController = navController)
             }
             composable("item/{productId}") { backStackEntry ->
                 val productId = backStackEntry.arguments?.getString("productId")

@@ -62,7 +62,15 @@ android {
 }
 
 dependencies {
+
+    // Карта
+    implementation ("com.google.maps.android:maps-compose:2.7.2")
+    implementation("com.google.android.gms:play-services-maps:18.1.0")
+
     ///модель
+    implementation ("com.google.android.gms:play-services-maps:18.1.0")
+
+
     implementation(libs.kotlinx.serialization.json) // ← Библиотека для сериализации
 
     implementation ("io.ktor:ktor-client-core:2.3.7")
@@ -124,6 +132,7 @@ dependencies {
     implementation("io.coil-kt:coil-compose:2.4.0")
     implementation(libs.firebase.database.ktx)
     implementation(libs.androidx.media3.common.ktx)
+    implementation(libs.play.services.location)
 
     // Preview
     debugImplementation("androidx.compose.ui:ui-tooling:1.5.1")
