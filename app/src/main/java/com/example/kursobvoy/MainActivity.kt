@@ -210,6 +210,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -219,13 +221,13 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.kursobvoy.Screens.*
+import com.example.kursobvoy.viewmodel.CartViewModel
 import com.example.kursobvoy.viewmodel.CartViewModelFactory
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.ValueEventListener
 import com.google.firebase.database.ktx.database
 import com.google.firebase.ktx.Firebase
-
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -235,18 +237,26 @@ class MainActivity : ComponentActivity() {
             val products = remember { mutableStateOf(listOf<Product>()) }
             val error = remember { mutableStateOf<String?>(null) }
             val isLoading = remember { mutableStateOf(true) }
+            val catalogueViewModel: CatalogueViewModel = viewModel()
 
             loadDataFromFirebase(categories, products, error, isLoading)
 
-            App(categories.value, products.value, error.value, isLoading.value)
+            // Классифицируем все продукты после загрузки
+            LaunchedEffect(products.value) {
+                if (products.value.isNotEmpty()) {
+                    catalogueViewModel.classifyAllProducts(products.value)
+                }
+            }
+
+            App(categories.value, products.value, error.value, isLoading.value, catalogueViewModel)
         }
     }
 
     private fun loadDataFromFirebase(
-        categoriesState: androidx.compose.runtime.MutableState<List<Category>>,
-        productsState: androidx.compose.runtime.MutableState<List<Product>>,
-        errorState: androidx.compose.runtime.MutableState<String?>,
-        isLoadingState: androidx.compose.runtime.MutableState<Boolean>
+        categoriesState: MutableState<List<Category>>,
+        productsState: MutableState<List<Product>>,
+        errorState: MutableState<String?>,
+        isLoadingState: MutableState<Boolean>
     ) {
         try {
             val database = Firebase.database.reference
@@ -302,10 +312,10 @@ class MainActivity : ComponentActivity() {
         categories: List<Category>,
         products: List<Product>,
         error: String?,
-        isLoading: Boolean
+        isLoading: Boolean,
+        catalogueViewModel: CatalogueViewModel
     ) {
         val navController = rememberNavController()
-        val catalogueViewModel: CatalogueViewModel = viewModel()
         val cartViewModel: CartViewModel = viewModel(
             factory = CartViewModelFactory(catalogueViewModel)
         )
@@ -336,9 +346,6 @@ class MainActivity : ComponentActivity() {
                     catalogueViewModel = catalogueViewModel
                 )
             }
-//            composable("Model") {
-//                Model(navController = navController)
-//            }
             composable("LandingPage") {
                 LandingPage(navController = navController)
             }

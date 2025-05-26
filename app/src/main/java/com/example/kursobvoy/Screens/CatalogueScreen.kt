@@ -6,6 +6,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -21,9 +22,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -59,7 +63,10 @@ import androidx.compose.ui.Alignment.Companion.CenterHorizontally
 import androidx.compose.ui.Alignment.Companion.CenterStart
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.modifier.modifierLocalConsumer
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
@@ -71,7 +78,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.kursobvoy.R
-
+import com.example.kursobvoy.viewmodel.CartViewModel
 
 
 //@OptIn(ExperimentalMaterialApi::class)
@@ -604,9 +611,8 @@ fun CatalogueScreen(
     cartViewModel: CartViewModel,
     catalogueViewModel: CatalogueViewModel
 ) {
-    // Обновляем корзину с учётом категорий
     LaunchedEffect(cartViewModel.cart) {
-        catalogueViewModel.updateCart(cartViewModel.cart, categories)
+        catalogueViewModel.updateCart(cartViewModel.cart)
     }
 
     val cart = cartViewModel.cart
@@ -621,11 +627,9 @@ fun CatalogueScreen(
 
     var selectedCategory by remember { mutableStateOf(categories.first()) }
     var selectedFilters by remember { mutableStateOf<MutableSet<Int>>(mutableSetOf()) }
-    var isFilterOpen by remember { mutableStateOf(false) }
     var isSearchActive by remember { mutableStateOf(false) }
     var searchText by remember { mutableStateOf("") }
 
-    // Фильтруем продукты с учетом ViewModel
     val filteredProducts = filterProductsByCategory(
         products,
         selectedCategory,
@@ -634,6 +638,13 @@ fun CatalogueScreen(
         catalogueViewModel
     )
 
+    val imageResources = listOf(
+        R.drawable.ad,
+        R.drawable.ad1,
+        R.drawable.ad3
+    )
+
+    
     AppTheme {
         Box(modifier = Modifier.fillMaxSize().background(Color(0xFFFFFFFF))) {
             Column(
@@ -691,7 +702,6 @@ fun CatalogueScreen(
                         )
                     }
                 } else {
-                    // UI для выбора адреса, фильтров и категорий (без изменений)
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -778,6 +788,29 @@ fun CatalogueScreen(
                             keyboardActions = KeyboardActions(onSearch = {})
                         )
                     }
+//                    Text("zxcZXcv", modifier=Modifier.fillMaxWidth())
+
+
+                    LazyRow(
+                        modifier = Modifier.padding(vertical = 8.dp)
+                    ) {
+                        items(imageResources) { imageRes ->
+                            Image(
+                                painter = painterResource(id = imageRes),
+                                contentDescription = null,
+                                modifier = Modifier
+//                                    .size(120.dp)
+                                    .padding(8.dp)
+                                    .height(181.dp).
+                                        width(348.dp)
+                                    .clip(RoundedCornerShape(8.dp)),
+                                contentScale = ContentScale.Crop
+                            )
+                        }
+                    }
+
+
+
 
                     Slider(
                         items = categories,
@@ -788,7 +821,6 @@ fun CatalogueScreen(
                     )
                 }
 
-                // Отображение продуктов или рекомендаций
                 if (filteredProducts.isNotEmpty()) {
                     LazyVerticalGrid(
                         columns = if (screenWidth > 500.dp) GridCells.Fixed(4) else GridCells.Fixed(2),
@@ -805,54 +837,16 @@ fun CatalogueScreen(
                         }
                     }
                 } else if (selectedCategory.id == 676153) {
-                    // Секция рекомендаций для "Особой категории"
-                    catalogueViewModel.recommendedFirebaseCategory?.let { recommendedCategory ->
-                        Column {
-                            Text(
-                                text = "Рекомендуем для вас: ${catalogueViewModel.specialCategory ?: "Не определено"}",
-                                fontSize = 20.sp,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier.padding(16.dp)
-                            )
-
-                            val recommendedProducts = products.filter { it.category_id == recommendedCategory.id }
-
-                            if (recommendedProducts.isNotEmpty()) {
-                                LazyVerticalGrid(
-                                    columns = if (screenWidth > 500.dp) GridCells.Fixed(4) else GridCells.Fixed(2),
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .heightIn(min = 200.dp)
-                                ) {
-                                    items(recommendedProducts) { product ->
-                                        CatalogueItem(
-                                            product = product,
-                                            cartViewModel = cartViewModel,
-                                            navController = navController
-                                        )
-                                    }
-                                }
-                            } else {
-                                Text(
-                                    text = "Нет товаров для рекомендации",
-                                    fontSize = 16.sp,
-                                    color = Color.Gray,
-                                    modifier = Modifier.padding(16.dp)
-                                )
-                            }
-                        }
-                    } ?: run {
-                        Text(
-                            text = if (cartViewModel.cart.isEmpty()) {
-                                "Добавьте товары в корзину для рекомендаций"
-                            } else {
-                                "Рекомендации загружаются..."
-                            },
-                            fontSize = 16.sp,
-                            color = Color.Gray,
-                            modifier = Modifier.padding(16.dp)
-                        )
-                    }
+                    Text(
+                        text = if (cartViewModel.cart.isEmpty()) {
+                            "Добавьте товары в корзину для рекомендаций"
+                        } else {
+                            "Рекомендации загружаются..."
+                        },
+                        fontSize = 16.sp,
+                        color = Color.Gray,
+                        modifier = Modifier.padding(16.dp)
+                    )
                 } else {
                     Text(
                         text = "Нет товаров в выбранной категории",
@@ -863,7 +857,6 @@ fun CatalogueScreen(
                 }
             }
 
-            // Кнопка корзины (без изменений)
             if (totalCost > 0) {
                 Row(
                     modifier = Modifier.fillMaxSize(),

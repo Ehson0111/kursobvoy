@@ -352,6 +352,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import coil.compose.rememberAsyncImagePainter
 import com.example.kursobvoy.R
+import com.example.kursobvoy.viewmodel.CartViewModel
 
 @Composable
 fun ItemScreen(

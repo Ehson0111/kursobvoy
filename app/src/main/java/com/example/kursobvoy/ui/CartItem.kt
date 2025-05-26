@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import com.example.kursobvoy.R
+import com.example.kursobvoy.viewmodel.CartViewModel
 
 @Composable
 fun CartItem(

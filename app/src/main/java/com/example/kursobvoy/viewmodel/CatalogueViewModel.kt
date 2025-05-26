@@ -62,28 +62,43 @@ class CatalogueViewModel : ViewModel() {
     val specialCategory: String?
         get() = _specialCategory
 
-    private var _recommendedFirebaseCategory by mutableStateOf<Category?>(null)
-    val recommendedFirebaseCategory: Category?
-        get() = _recommendedFirebaseCategory
-
     private val classificationApi = ClassificationApi()
 
-    private val cartClassifications = mutableMapOf<Int, String>() // productId -> category
+    // Храним классификации всех продуктов (productId -> category)
+    private val productClassifications = mutableMapOf<Int, String>()
 
-    fun updateFilters(newFilters: Set<Int>) {
-        _selectedFilters = newFilters
+    // Храним классификации товаров в корзине
+    private val cartClassifications = mutableMapOf<Int, String>()
+
+    // Классифицируем все продукты при загрузке
+    fun classifyAllProducts(products: List<Product>) {
+        viewModelScope.launch {
+            products.forEach { product ->
+                if (productClassifications[product.id] == null) {
+                    try {
+                        val category = classificationApi.classifyDescription(product.description)
+                        if (category != null) {
+                            productClassifications[product.id] = category
+                            Log.d("CatalogueViewModel", "Классификация для productId=${product.id}: $category")
+                        }
+                    } catch (e: Exception) {
+                        Log.e("CatalogueViewModel", "Ошибка классификации productId=${product.id}: ${e.message}")
+                    }
+                }
+            }
+        }
     }
 
+    // Классифицируем один продукт
     fun classifyProduct(product: Product) {
         viewModelScope.launch {
             try {
                 val category = classificationApi.classifyDescription(product.description)
                 if (category != null) {
+                    productClassifications[product.id] = category
                     cartClassifications[product.id] = category
                     Log.d("CatalogueViewModel", "Классификация для productId=${product.id}: $category")
                     updateSpecialCategory()
-                } else {
-                    Log.w("CatalogueViewModel", "Классификация не удалась для productId=${product.id}")
                 }
             } catch (e: Exception) {
                 Log.e("CatalogueViewModel", "Ошибка классификации productId=${product.id}: ${e.message}")
@@ -91,25 +106,28 @@ class CatalogueViewModel : ViewModel() {
         }
     }
 
-    fun updateCart(cart: Map<Product, Int>, categories: List<Category>) {
+    // Обновляем корзину и пересчитываем особую категорию
+    fun updateCart(cart: Map<Product, Int>) {
         viewModelScope.launch {
             cartClassifications.clear()
             cart.keys.forEach { product ->
-                val category = classificationApi.classifyDescription(product.description)
+                val category = productClassifications[product.id]
+                    ?: classificationApi.classifyDescription(product.description)
                 if (category != null) {
                     cartClassifications[product.id] = category
+                    productClassifications[product.id] = category
                     Log.d("CatalogueViewModel", "Классификация для productId=${product.id}: $category")
                 }
             }
-            updateSpecialCategory(categories)
+            updateSpecialCategory()
         }
     }
 
-    private fun updateSpecialCategory(categories: List<Category> = emptyList()) {
+    // Определяем доминирующую категорию корзины
+    private fun updateSpecialCategory() {
         if (cartClassifications.isEmpty()) {
             _specialCategory = null
-            _recommendedFirebaseCategory = null
-            Log.d("CatalogueViewModel", "Корзина пуста, рекомендации сброшены")
+            Log.d("CatalogueViewModel", "Корзина пуста, особая категория сброшена")
             return
         }
 
@@ -119,22 +137,15 @@ class CatalogueViewModel : ViewModel() {
         val dominantCategory = categoryCounts.maxByOrNull { it.value }?.key
         _specialCategory = dominantCategory
         Log.d("CatalogueViewModel", "Особая категория: $dominantCategory")
-
-        if (dominantCategory != null && categories.isNotEmpty()) {
-            _recommendedFirebaseCategory = mapToFirebaseCategory(dominantCategory, categories)
-            Log.d("CatalogueViewModel", "Рекомендуемая Firebase категория: $_recommendedFirebaseCategory")
-        } else {
-            _recommendedFirebaseCategory = null
-        }
     }
 
-    private fun mapToFirebaseCategory(classification: String, categories: List<Category>): Category? {
-        return when (classification) {
-            "Обед" -> categories.firstOrNull { it.id == 676173 } // Бизнес ланчи
-            "Ужин" -> categories.firstOrNull { it.id == 676168 } // Роллы
-            "Завтрак" -> categories.firstOrNull { it.id == 676156 } // Детское меню
-            "Праздник" -> categories.firstOrNull { it.id == 1667058 } // Мероприятия
-            else -> null
-        }
+    // Получаем продукты для особой категории
+    fun getProductsForSpecialCategory(): List<Int> {
+        val specialCategory = _specialCategory ?: return emptyList()
+        return productClassifications.filter { it.value == specialCategory }.keys.toList()
+    }
+
+    fun updateFilters(newFilters: Set<Int>) {
+        _selectedFilters = newFilters
     }
 }

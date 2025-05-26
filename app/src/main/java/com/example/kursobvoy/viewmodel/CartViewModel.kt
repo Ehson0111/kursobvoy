@@ -27,34 +27,39 @@
 //
 //
 
+package com.example.kursobvoy.viewmodel
 
-package com.example.kursobvoy.Screens
-
-import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.launch
+import com.example.kursobvoy.Screens.CatalogueViewModel
+import com.example.kursobvoy.Screens.Product
 
 class CartViewModel(private val catalogueViewModel: CatalogueViewModel) : ViewModel() {
-    private val _cart = mutableStateMapOf<Product, Int>()
-    val cart: Map<Product, Int> get() = _cart
+    private var _cart by mutableStateOf<Map<Product, Int>>(emptyMap())
+    val cart: Map<Product, Int>
+        get() = _cart
 
     fun addToCart(product: Product, count: Int) {
-        val newCount = _cart.getOrDefault(product, 0) + count
-        if (newCount > 0) {
-            _cart[product] = newCount
+        val currentCount = _cart[product] ?: 0
+        val newCount = (currentCount + count).coerceAtLeast(0)
+        val newCart = if (newCount > 0) {
+            _cart.toMutableMap().apply { put(product, newCount) }
         } else {
-            _cart.remove(product)
+            _cart.toMutableMap().apply { remove(product) }
         }
-
-        // Классифицируем товар и обновляем корзину
-        viewModelScope.launch {
-            catalogueViewModel.classifyProduct(product)
-            catalogueViewModel.updateCart(_cart, emptyList()) // Категории передадим в CatalogueScreen
-        }
+        _cart = newCart
+        catalogueViewModel.updateCart(_cart)
+        catalogueViewModel.classifyProduct(product)
     }
 
     fun getItemCount(product: Product): Int {
         return _cart[product] ?: 0
+    }
+
+    fun clearCart() {
+        _cart = emptyMap()
+        catalogueViewModel.updateCart(_cart)
     }
 }

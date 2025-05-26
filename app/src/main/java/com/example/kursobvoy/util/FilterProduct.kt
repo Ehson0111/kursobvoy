@@ -36,16 +36,12 @@ fun filterProductsByCategory(
     category: Category,
     selectedFilters: Set<Int>,
     searchText: String,
-    catalogueViewModel: CatalogueViewModel // Добавляем ViewModel для доступа к рекомендациям
+    catalogueViewModel: CatalogueViewModel
 ): List<Product> {
     // Если это "Особая категория"
     if (category.id == 676153) {
-        val recommendedCategory = catalogueViewModel.recommendedFirebaseCategory
-        return if (recommendedCategory != null) {
-            products.filter { it.category_id == recommendedCategory.id }
-        } else {
-            emptyList() // Или products, если хотите показать все продукты при отсутствии рекомендаций
-        }
+        val specialCategoryProductIds = catalogueViewModel.getProductsForSpecialCategory()
+        return products.filter { it.id in specialCategoryProductIds }
     }
 
     // Логика для остальных категорий

@@ -4,7 +4,6 @@ package com.example.kursobvoy.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
-import com.example.kursobvoy.Screens.CartViewModel
 import com.example.kursobvoy.Screens.CatalogueViewModel
 
 class CartViewModelFactory(private val catalogueViewModel: CatalogueViewModel) : ViewModelProvider.Factory {

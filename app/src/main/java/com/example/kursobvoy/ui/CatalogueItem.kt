@@ -42,6 +42,7 @@ import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import coil.compose.rememberAsyncImagePainter
 import com.example.kursobvoy.R
+import com.example.kursobvoy.viewmodel.CartViewModel
 
 @OptIn(ExperimentalMaterialApi::class)
 @Composable
