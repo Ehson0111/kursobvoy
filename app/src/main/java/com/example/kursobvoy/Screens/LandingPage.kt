@@ -51,15 +51,15 @@ fun LandingPage(navController: NavController) {
                 modifier = Modifier.padding(bottom = 60.dp)
             ) {
                 Text(
-                    text = "WELCOME TO\nFOODIES",
+                    text = "Привет!\nГолоден? Холодильник пуст?",
                     color = Color.White,
-                    fontSize = 50.sp,
+                    fontSize = 40.sp,
                     textAlign = TextAlign.Center,
-                    lineHeight = 55.sp
+                    lineHeight = 25.sp
                 )
 
                 Text(
-                    text = "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sit mattis penatibus imperdiet tincidunt varius et suscipit.",
+                    text = "Закажи продукты не выходя из дома!",
                     fontSize = 12.sp,
                     color = Color.White.copy(alpha = 0.8f),
                     textAlign = TextAlign.Center,

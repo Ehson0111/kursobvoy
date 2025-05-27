@@ -1,4 +1,3 @@
-
 package com.example.kursobvoy.Screens
 
 import androidx.compose.foundation.Image

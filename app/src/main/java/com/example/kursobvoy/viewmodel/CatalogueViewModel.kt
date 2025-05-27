@@ -52,15 +52,19 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.kursobvoy.network.ClassificationApi
+import com.example.kursobvoy.viewmodel.ViewHistoryViewModel
 import kotlinx.coroutines.launch
 class CatalogueViewModel : ViewModel() {
     private var _selectedFilters by mutableStateOf<Set<Int>>(emptySet())
-    val selectedFilters: Set<Int>
-        get() = _selectedFilters
+//    val selectedFilters: Set<Int>
+//        get() = _selectedFilters
+
+
+
 
     private var _specialCategory by mutableStateOf<String?>(null)
-    val specialCategory: String?
-        get() = _specialCategory
+//    val specialCategory: String?
+//        get() = _specialCategory
 
     private val classificationApi = ClassificationApi()
 
@@ -70,6 +74,41 @@ class CatalogueViewModel : ViewModel() {
     // Храним классификации товаров в корзине
     private val cartClassifications = mutableMapOf<Int, String>()
 
+    private var _viewHistoryViewModel: ViewHistoryViewModel? = null
+//
+//    fun setViewHistory(viewHistory: ViewHistoryViewModel) {
+//        _viewHistoryViewModel = viewHistory
+//    }
+
+    // Обновляем метод updateSpecialCategory
+    private fun updateSpecialCategory() {
+        val allProducts = mutableMapOf<Int, String>()
+
+        // Добавляем товары из корзины
+        cartClassifications.forEach { (id, category) ->
+            allProducts[id] = category
+        }
+
+        // Добавляем просмотренные товары (если есть)
+        _viewHistoryViewModel?.getViewedProducts()?.keys?.forEach { product ->
+            val category = productClassifications[product.id]
+            if (category != null) {
+                allProducts[product.id] = category
+            }
+        }
+
+        if (allProducts.isEmpty()) {
+            _specialCategory = null
+            Log.d("CatalogueViewModel", "Нет данных для рекомендаций")
+            return
+        }
+
+        val categoryCounts = allProducts.values.groupingBy { it }.eachCount()
+        Log.d("CatalogueViewModel", "Подсчёт категорий: $categoryCounts")
+
+        _specialCategory = categoryCounts.maxByOrNull { it.value }?.key
+        Log.d("CatalogueViewModel", "Особая категория: ${_specialCategory}")
+    }
     // Классифицируем все продукты при загрузке
     fun classifyAllProducts(products: List<Product>) {
         viewModelScope.launch {
@@ -124,20 +163,20 @@ class CatalogueViewModel : ViewModel() {
     }
 
     // Определяем доминирующую категорию корзины
-    private fun updateSpecialCategory() {
-        if (cartClassifications.isEmpty()) {
-            _specialCategory = null
-            Log.d("CatalogueViewModel", "Корзина пуста, особая категория сброшена")
-            return
-        }
-
-        val categoryCounts = cartClassifications.values.groupingBy { it }.eachCount()
-        Log.d("CatalogueViewModel", "Подсчёт категорий: $categoryCounts")
-
-        val dominantCategory = categoryCounts.maxByOrNull { it.value }?.key
-        _specialCategory = dominantCategory
-        Log.d("CatalogueViewModel", "Особая категория: $dominantCategory")
-    }
+//    private fun updateSpecialCategory() {
+//        if (cartClassifications.isEmpty()) {
+//            _specialCategory = null
+//            Log.d("CatalogueViewModel", "Корзина пуста, особая категория сброшена")
+//            return
+//        }
+//
+//        val categoryCounts = cartClassifications.values.groupingBy { it }.eachCount()
+//        Log.d("CatalogueViewModel", "Подсчёт категорий: $categoryCounts")
+//
+//        val dominantCategory = categoryCounts.maxByOrNull { it.value }?.key
+//        _specialCategory = dominantCategory
+//        Log.d("CatalogueViewModel", "Особая категория: $dominantCategory")
+//    }
 
     // Получаем продукты для особой категории
     fun getProductsForSpecialCategory(): List<Int> {
