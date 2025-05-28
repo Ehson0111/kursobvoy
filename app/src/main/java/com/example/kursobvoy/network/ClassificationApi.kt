@@ -26,13 +26,14 @@ class ClassificationApi {
             return null
         }
 
-        repeat(maxRetries) { attempt ->
+        repeat(maxRetries) { attempt -> //цикл с 3 попытками
             try {
                 Log.d("ClassificationApi", "Попытка ${attempt + 1}: Отправляем запрос: $description")
                 val response = ApiClient.client.post("$baseUrl/classify") {
                     contentType(ContentType.Application.Json)
                     setBody(ClassificationRequest(description))
                 }
+
                 if (response.status == HttpStatusCode.OK) {
                     val responseBody: ClassificationResponse = response.body()
                     Log.d("ClassificationApi", "Ответ: ${responseBody.category}")

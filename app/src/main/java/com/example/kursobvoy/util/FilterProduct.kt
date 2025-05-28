@@ -7,7 +7,7 @@ fun filterProductsByCategory(
     category: Category,
     selectedFilters: Set<Int>,
     searchText: String,
-    catalogueViewModel: CatalogueViewModel
+    catalogueViewModel: CatalogueViewModel,
 ): List<Product> {
     // Если это "Особая категория"
     if (category.id == 676153) {

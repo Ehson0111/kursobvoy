@@ -8,7 +8,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.kursobvoy.network.ClassificationApi
-import com.example.kursobvoy.viewmodel.ViewHistoryViewModel
+//import com.example.kursobvoy.viewmodel.ViewHistoryViewModel
 import kotlinx.coroutines.launch
 class CatalogueViewModel : ViewModel() {
     private var _selectedFilters by mutableStateOf<Set<Int>>(emptySet())
@@ -19,8 +19,8 @@ class CatalogueViewModel : ViewModel() {
 
 
     private var _specialCategory by mutableStateOf<String?>(null)
-//    val specialCategory: String?
-//        get() = _specialCategory
+    val specialCategory: String?
+        get() = _specialCategory
 
     private val classificationApi = ClassificationApi()
 
@@ -30,7 +30,7 @@ class CatalogueViewModel : ViewModel() {
     // Храним классификации товаров в корзине
     private val cartClassifications = mutableMapOf<Int, String>()
 
-    private var _viewHistoryViewModel: ViewHistoryViewModel? = null
+//    private var _viewHistoryViewModel: ViewHistoryViewModel? = null
 //
 //    fun setViewHistory(viewHistory: ViewHistoryViewModel) {
 //        _viewHistoryViewModel = viewHistory
@@ -46,12 +46,12 @@ class CatalogueViewModel : ViewModel() {
         }
 
         // Добавляем просмотренные товары (если есть)
-        _viewHistoryViewModel?.getViewedProducts()?.keys?.forEach { product ->
-            val category = productClassifications[product.id]
-            if (category != null) {
-                allProducts[product.id] = category
-            }
-        }
+//        _viewHistoryViewModel?.getViewedProducts()?.keys?.forEach { product ->
+//            val category = productClassifications[product.id]
+//            if (category != null) {
+//                allProducts[product.id] = category
+//            }
+//        }
 
         if (allProducts.isEmpty()) {
             _specialCategory = null
@@ -67,7 +67,7 @@ class CatalogueViewModel : ViewModel() {
     }
     // Классифицируем все продукты при загрузке
     fun classifyAllProducts(products: List<Product>) {
-        viewModelScope.launch {
+        viewModelScope.launch {// то область корутин, привязанная к жизненному циклу ViewModel.
             products.forEach { product ->
                 if (productClassifications[product.id] == null) {
                     try {
@@ -91,7 +91,7 @@ class CatalogueViewModel : ViewModel() {
                 val category = classificationApi.classifyDescription(product.description)
                 if (category != null) {
                     productClassifications[product.id] = category
-                    cartClassifications[product.id] = category
+                    cartClassifications[product.id] = category //класисСохраняет категорию в словарь cartClassifications.
                     Log.d("CatalogueViewModel", "Классификация для productId=${product.id}: $category")
                     updateSpecialCategory()
                 }
@@ -101,7 +101,7 @@ class CatalogueViewModel : ViewModel() {
         }
     }
 
-    // Обновляем корзину и пересчитываем особую категорию
+    // Обновляем корзину и пересчитываем особую категорию Для каждого товара выполняется классификация.
     fun updateCart(cart: Map<Product, Int>) {
         viewModelScope.launch {
             cartClassifications.clear()
