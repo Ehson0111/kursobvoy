@@ -8,17 +8,19 @@ import com.example.kursobvoy.Screens.CatalogueViewModel
 import com.example.kursobvoy.Screens.Product
 
 class CartViewModel(private val catalogueViewModel: CatalogueViewModel) : ViewModel() {
-    private var _cart by mutableStateOf<Map<Product, Int>>(emptyMap())
+
+    private var _cart by mutableStateOf<Map< Product, Int >>(emptyMap())
     val cart: Map<Product, Int>
         get() = _cart
 
     fun addToCart(product: Product, count: Int) {
         val currentCount = _cart[product] ?: 0
         val newCount = (currentCount + count).coerceAtLeast(0)
+
         val newCart = if (newCount > 0) {
             _cart.toMutableMap().apply { put(product, newCount) }
         } else {
-            _cart.toMutableMap().apply { remove(product) }
+            _cart.toMutableMap().apply { remove(product)  }
         }
         _cart = newCart
         catalogueViewModel.updateCart(_cart)
@@ -28,9 +30,4 @@ class CartViewModel(private val catalogueViewModel: CatalogueViewModel) : ViewMo
     fun getItemCount(product: Product): Int {
         return _cart[product] ?: 0
     }
-
-    fun clearCart() {
-        _cart = emptyMap()
-        catalogueViewModel.updateCart(_cart)
-    }
-}
+ }

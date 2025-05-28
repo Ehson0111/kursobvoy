@@ -125,7 +125,7 @@ fun MapScreen(navController: NavController) {
                     .align(Alignment.BottomCenter)
                     .padding(16.dp)
             ) {
-                Text(text = "Save & Exit")
+                Text(text = "Сохранить")
             }
         } else {
             Text(
