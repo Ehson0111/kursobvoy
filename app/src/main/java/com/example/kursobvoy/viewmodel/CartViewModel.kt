@@ -30,4 +30,7 @@ class CartViewModel(private val catalogueViewModel: CatalogueViewModel) : ViewMo
     fun getItemCount(product: Product): Int {
         return _cart[product] ?: 0
     }
+
+
+    
  }

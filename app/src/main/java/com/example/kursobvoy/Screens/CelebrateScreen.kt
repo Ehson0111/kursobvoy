@@ -35,13 +35,17 @@ import com.airbnb.lottie.compose.LottieAnimation
 import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.rememberLottieComposition
 import com.example.kursobvoy.R
+import com.example.kursobvoy.viewmodel.CartViewModel
 import kotlinx.coroutines.delay
 
 @Composable
-fun CelebrateScreen(navController: NavController, context: Context) {
+fun CelebrateScreen(navController: NavController, context: Context, cartViewModel: CartViewModel) {
     var animationState by remember { mutableStateOf(AnimationState.Packing) }
 
     val animationFinished = remember { mutableStateOf(false) }
+
+    val cart = cartViewModel.cart
+
 
     LaunchedEffect(animationState) {
         when (animationState) {
@@ -100,7 +104,7 @@ fun CelebrateScreen(navController: NavController, context: Context) {
                                             Button(onClick = {
                                                 navController.navigate("catalogue")
                                             }) {
-                                                Text("Назад")
+                                                Text(cart.toList().toString())
 
                                             }
                                         }

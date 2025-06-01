@@ -50,10 +50,10 @@ fun CatalogueItem(navController: NavController, product: Product, cartViewModel:
     val tagIcons = mutableListOf<Painter>()
     val screenWidth = LocalConfiguration.current.screenWidthDp.dp
 
-    if (1 in product.tag_ids) { tagIcons.add(painterResource(id = R.drawable.tag_sale)) }
-    if (2 in product.tag_ids) { tagIcons.add(painterResource(id = R.drawable.tag_spicy)) }
-    if (3 in product.tag_ids) { tagIcons.add(painterResource(id = R.drawable.tag_meatless)) }
-    if (4 in product.tag_ids) { tagIcons.add(painterResource(id = R.drawable.tag_4)) }
+//    if (1 in product.tag_ids) { tagIcons.add(painterResource(id = R.drawable.tag_sale)) }
+//    if (2 in product.tag_ids) { tagIcons.add(painterResource(id = R.drawable.tag_spicy)) }
+//    if (3 in product.tag_ids) { tagIcons.add(painterResource(id = R.drawable.tag_meatless)) }
+//    if (4 in product.tag_ids) { tagIcons.add(painterResource(id = R.drawable.tag_4)) }
 
     AppTheme {
         Card(
@@ -190,20 +190,20 @@ fun CatalogueItem(navController: NavController, product: Product, cartViewModel:
                     }
                 }
             }
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(12.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                tagIcons.forEach { icon ->
-                    Image(
-                        painter = icon,
-                        contentDescription = null,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-            }
+//            Row(
+//                modifier = Modifier
+//                    .fillMaxWidth()
+//                    .padding(12.dp),
+//                horizontalArrangement = Arrangement.spacedBy(6.dp)
+//            ) {
+//                tagIcons.forEach { icon ->
+//                    Image(
+//                        painter = icon,
+//                        contentDescription = null,
+//                        modifier = Modifier.size(20.dp)
+//                    )
+//                }
+//            }
         }
     }
 }

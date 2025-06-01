@@ -111,7 +111,7 @@ fun CartScreen(navController: NavController, cartViewModel: CartViewModel) {
                     ) {
                         Button(
                             onClick = {
-                                navController.navigate("celebrate")
+                                navController.navigate("celebrate",)
                             },
                             modifier = Modifier
                                 .fillMaxWidth()

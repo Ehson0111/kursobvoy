@@ -1,4 +1,3 @@
-
 package com.example.kursobvoy.Screens
 
 import androidx.compose.foundation.Image
@@ -19,7 +18,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
@@ -46,12 +44,6 @@ fun ItemScreen(
         catalogueViewModel.classifyProduct(product)
     }
 
-    val tagIcons = mutableListOf<Painter>()
-    if (1 in product.tag_ids) { tagIcons.add(painterResource(id = R.drawable.tag_sale)) }
-    if (2 in product.tag_ids) { tagIcons.add(painterResource(id = R.drawable.tag_spicy)) }
-    if (3 in product.tag_ids) { tagIcons.add(painterResource(id = R.drawable.tag_meatless)) }
-    if (4 in product.tag_ids) { tagIcons.add(painterResource(id = R.drawable.tag_4)) }
-
     val scroll = rememberScrollState(0)
 
     AppTheme {
@@ -65,8 +57,18 @@ fun ItemScreen(
                     Column(
                         modifier = Modifier.fillMaxSize()
                     ) {
+//                        Image(
+//                            painter = if (product.image == "1.jpg") painterResource(R.drawable.tag_4)
+//                            else rememberAsyncImagePainter(product.image),
+//                            contentDescription = product.name,
+//                            modifier = Modifier
+//                                .fillMaxWidth()
+//                                .aspectRatio(9f / 8)
+//                                .clip(shape = RoundedCornerShape(8.dp)),
+//                            contentScale = ContentScale.FillHeight
+//                        )
                         Image(
-                            painter = if (product.image == "1.jpg") painterResource(R.drawable.tag_4) else rememberAsyncImagePainter(product.image),
+                            painter = rememberAsyncImagePainter(product.image),
                             contentDescription = product.name,
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -74,6 +76,7 @@ fun ItemScreen(
                                 .clip(shape = RoundedCornerShape(8.dp)),
                             contentScale = ContentScale.FillHeight
                         )
+
 
                         Text(
                             text = product.name,
@@ -159,22 +162,6 @@ fun ItemScreen(
                         )
                     }
 
-                    Row(
-                        modifier = Modifier
-                            .height(76.dp)
-                            .fillMaxWidth()
-                            .padding(start = 76.dp, top = 36.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        tagIcons.forEach { icon ->
-                            Image(
-                                painter = icon,
-                                contentDescription = null,
-                                modifier = Modifier.size(28.dp)
-                            )
-                        }
-                    }
-
                     if (cartViewModel.getItemCount(product) > 0) {
                         Row(
                             modifier = Modifier.fillMaxSize(),
@@ -211,7 +198,9 @@ fun ItemScreen(
                                 Text(
                                     text = cartViewModel.getItemCount(product).toString(),
                                     fontSize = 22.sp,
-                                    modifier = Modifier.padding(top = 22.dp).align(Alignment.TopCenter),
+                                    modifier = Modifier
+                                        .padding(top = 22.dp)
+                                        .align(Alignment.TopCenter),
                                     style = MaterialTheme.typography.h6
                                 )
 

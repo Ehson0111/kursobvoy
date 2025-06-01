@@ -182,7 +182,7 @@ class MainActivity : ComponentActivity() {
                 )
             }
             composable("celebrate") {
-                CelebrateScreen(navController, applicationContext)
+                CelebrateScreen(navController, applicationContext, cartViewModel=cartViewModel)
             }
         }
     }
