@@ -1,5 +1,7 @@
 package com.example.kursobvoy.Screens
 
+import androidx.compose.ui.text.toLowerCase
+
 
 ////}
 //fun filterProductsByCategory(
@@ -52,8 +54,9 @@ fun filterProductsByCategory(
             products.filter { product ->
                 // 1. Применяем поиск, если есть текст
                 val matchesSearch = searchText.isEmpty() ||
-                        product.name.contains(searchText, ignoreCase = true) ||
-                        product.description.contains(searchText, ignoreCase = true)
+//                        product.name.contains(searchText, ignoreCase = true) ||
+                        product.name.trim().contains(searchText.trim(), ignoreCase = true) ||
+                        product.description.trim().contains(searchText.trim(), ignoreCase = true)
 
                 // 2. Применяем фильтры, если они выбраны
                 val matchesFilters = selectedFilters.isEmpty() ||
@@ -66,6 +69,7 @@ fun filterProductsByCategory(
         // Специальная категория (рекомендации)
         676153 -> {
             val specialCategoryProductIds = catalogueViewModel.getProductsForSpecialCategory()
+
             products.filter { product ->
                 product.id in specialCategoryProductIds && (
                         searchText.isEmpty() ||

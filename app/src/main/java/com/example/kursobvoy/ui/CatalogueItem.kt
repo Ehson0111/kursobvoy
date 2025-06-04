@@ -7,10 +7,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Button
 import androidx.compose.material.ButtonDefaults
@@ -42,168 +44,155 @@ import coil.compose.AsyncImage
 import coil.compose.rememberAsyncImagePainter
 import com.example.kursobvoy.R
 import com.example.kursobvoy.viewmodel.CartViewModel
-
 @OptIn(ExperimentalMaterialApi::class)
 @Composable
-fun CatalogueItem(navController: NavController, product: Product, cartViewModel: CartViewModel) {
+fun CatalogueItem(
+    navController: NavController,
+    product: Product,
+    cartViewModel: CartViewModel
+) {
     val itemCount = cartViewModel.getItemCount(product)
-    val tagIcons = mutableListOf<Painter>()
     val screenWidth = LocalConfiguration.current.screenWidthDp.dp
-
-//    if (1 in product.tag_ids) { tagIcons.add(painterResource(id = R.drawable.tag_sale)) }
-//    if (2 in product.tag_ids) { tagIcons.add(painterResource(id = R.drawable.tag_spicy)) }
-//    if (3 in product.tag_ids) { tagIcons.add(painterResource(id = R.drawable.tag_meatless)) }
-//    if (4 in product.tag_ids) { tagIcons.add(painterResource(id = R.drawable.tag_4)) }
 
     AppTheme {
         Card(
-            modifier = if (screenWidth > 500.dp) Modifier
+            modifier = if (screenWidth > 400.dp) Modifier
                 .fillMaxWidth()
-                .aspectRatio(7f / 11)
-                .padding(8.dp) else Modifier
+                .height(320.dp) // Увеличена общая высота карточки
+                .padding(8.dp)
+            else Modifier
                 .fillMaxWidth()
-                .aspectRatio(3f / 5)
+                .height(280.dp) // Увеличена для мобильных устройств
                 .padding(8.dp),
             shape = RoundedCornerShape(8.dp),
             backgroundColor = Color(0xFFF5F5F5),
             onClick = {
-                // TODO: Реализовать запоминание выбранных фильтров при перемещениями между экранами
                 navController.navigate("item/${product.id}")
             }
         ) {
             Column(
+                modifier = Modifier.fillMaxSize()
             ) {
+                // Изображение товара
                 AsyncImage(
-                    model = product.image, // URL из базы данных
+                    model = product.image,
                     contentDescription = product.name,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(160.dp)
-                        .clip(shape = RoundedCornerShape(8.dp)),
-                    contentScale = ContentScale.FillHeight,
-//                    placeholder = painterResource(R.drawable.img_product),
-//                    error = painterResource(R.drawable.img_product)
+                        .height(120.dp) // Оптимальная высота изображения
+                        .clip(shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp)),
+                    contentScale = ContentScale.Crop
                 )
-                Spacer(modifier = Modifier.height(8.dp))
 
+                // Название товара
                 Text(
                     text = product.name,
-                    fontSize = 14.sp,
-                    modifier = Modifier.padding(16.dp, 0.dp),
+                    fontSize = 16.sp,
+                    modifier = Modifier
+                        .padding(horizontal = 12.dp, vertical = 8.dp)
+                        .fillMaxWidth(),
                     maxLines = 2,
-                    minLines = 2
+                    lineHeight = 18.sp
                 )
 
-                Spacer(modifier = Modifier.height(8.dp))
-
+                // Вес/объем товара
                 Text(
-                    modifier = Modifier.padding(16.dp, 0.dp),
                     text = "${product.measure} ${product.measure_unit}",
                     fontSize = 14.sp,
-                    color = Color.Gray
+                    color = Color.Gray,
+                    modifier = Modifier.padding(horizontal = 12.dp)
                 )
 
-                Spacer(modifier = Modifier.height(8.dp))
+                // Гибкий спейсер для заполнения пространства
+                Spacer(modifier = Modifier.weight(1f))
 
+                // Блок с кнопками/ценой
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp)
+                        .padding(horizontal = 12.dp, vertical = 8.dp)
                 ) {
                     if (itemCount > 0) {
+                        // Кнопка уменьшения количества
                         IconButton(
                             modifier = Modifier
-                                .background(Color(0xFFFFFFFF), RoundedCornerShape(8.dp))
-                                .size(42.dp),
-                            onClick = {
-                                if (itemCount > 0) {
-                                    cartViewModel.addToCart(product, -1)
-                                }
-                            }
+                                .background(Color.White, RoundedCornerShape(8.dp))
+                                .size(36.dp),
+                            onClick = { cartViewModel.addToCart(product, -1) }
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Remove,
-                                contentDescription = "Remove",
-                                tint = colorResource(R.color.button),
-                                modifier = Modifier.align(Alignment.CenterVertically)
+                                contentDescription = "Уменьшить",
+                                tint = colorResource(R.color.button)
                             )
                         }
 
+                        // Количество товара
                         Text(
                             text = itemCount.toString(),
                             fontSize = 16.sp,
-                            modifier = Modifier.padding(horizontal = 16.dp),
-                            style = MaterialTheme.typography.h6
+                            modifier = Modifier.padding(horizontal = 8.dp),
+                            fontWeight = FontWeight.Bold
                         )
 
+                        // Кнопка увеличения количества
                         IconButton(
                             modifier = Modifier
-                                .background(Color(0xFFFFFFFF), RoundedCornerShape(8.dp))
-                                .size(42.dp),
-                            onClick = {
-                                cartViewModel.addToCart(product, +1)
-                            }
+                                .background(Color.White, RoundedCornerShape(8.dp))
+                                .size(36.dp),
+                            onClick = { cartViewModel.addToCart(product, +1) }
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Add,
-                                contentDescription = "Add",
-                                tint = colorResource(R.color.button),
-                                modifier = Modifier.align(Alignment.CenterVertically)
+                                contentDescription = "Увеличить",
+                                tint = colorResource(R.color.button)
                             )
                         }
                     } else {
+                        // Кнопка "Добавить в корзину"
                         Button(
-                            modifier = Modifier.fillMaxWidth(),
-                            onClick = {
-                                cartViewModel.addToCart(product, +1)
-                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(40.dp),
+                            onClick = { cartViewModel.addToCart(product, +1) },
                             shape = RoundedCornerShape(8.dp),
                             colors = ButtonDefaults.buttonColors(
-                                contentColor = Color.Black,
                                 backgroundColor = Color.White
                             ),
-                            elevation = null,
-                        ) {
-                            Text(
-                                text = "${product.price_current / 100} ₽",
-                                modifier = Modifier.align(Alignment.CenterVertically),
-                                color = Color.Black,
-                                style = MaterialTheme.typography.h6,
-                                fontWeight = FontWeight.SemiBold,
-                                fontSize = 16.sp
+                            elevation = ButtonDefaults.elevation(
+                                defaultElevation = 0.dp,
+                                pressedElevation = 0.dp
                             )
-                            if (product.price_old != null) {
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.Center
+                            ) {
                                 Text(
-                                    text = "${product.price_old / 100} ₽",
-                                    modifier = Modifier
-                                        .align(Alignment.CenterVertically)
-                                        .padding(start = 8.dp),
-                                    color = Color(0x99000000),
-                                    style = MaterialTheme.typography.h6,
-                                    fontSize = 14.sp,
-                                    textDecoration = TextDecoration.LineThrough
+                                    text = "${product.price_current / 100} ₽",
+                                    color = Color.Black,
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.Bold
                                 )
+
+                                if (product.price_old != null) {
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text(
+                                        text = "${product.price_old / 100} ₽",
+                                        color = Color.Gray,
+                                        fontSize = 14.sp,
+                                        textDecoration = TextDecoration.LineThrough
+                                    )
+                                }
                             }
                         }
                     }
                 }
             }
-//            Row(
-//                modifier = Modifier
-//                    .fillMaxWidth()
-//                    .padding(12.dp),
-//                horizontalArrangement = Arrangement.spacedBy(6.dp)
-//            ) {
-//                tagIcons.forEach { icon ->
-//                    Image(
-//                        painter = icon,
-//                        contentDescription = null,
-//                        modifier = Modifier.size(20.dp)
-//                    )
-//                }
-//            }
         }
     }
 }
+
+

@@ -86,7 +86,7 @@ fun CatalogueScreen(
     var selectedFilters by remember { mutableStateOf<MutableSet<Int>>(mutableSetOf()) }
     var isSearchActive by remember { mutableStateOf(false) }
     var searchText by remember { mutableStateOf("") }
-    var isSpecialOffersVisible by remember { mutableStateOf(true) }
+    var isSpecialOffersVisible by remember { mutableStateOf(false) }
 
     // Автоматическое скрытие через 5 секунд
     LaunchedEffect(Unit) {
@@ -123,55 +123,56 @@ fun CatalogueScreen(
                     .padding(16.dp)
             ) {
                 if (isSearchActive) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(68.dp)
-                            .background(Color(0xFFFFFFFF))
-                    ) {
-                        TextField(
-                            value = searchText,
-                            modifier = Modifier
-                                .align(Alignment.CenterStart)
-                                .fillMaxHeight()
-                                .padding(top = 16.dp),
-                            onValueChange = { searchText = it },
-                            colors = TextFieldDefaults.textFieldColors(
-                                backgroundColor = Color(0xFFFFFFFF),
-                                placeholderColor = Color(0xFF888D91),
-                                leadingIconColor = colorResource(R.color.button),
-                                textColor = Color.Black,
-                                focusedIndicatorColor = Color.Transparent,
-                                unfocusedIndicatorColor = Color.Transparent,
-                                cursorColor = Color(0xFF888D91)
-                            ),
-                            leadingIcon = {
-                                IconButton(
-                                    onClick = {
-                                        isSearchActive = false
-                                        searchText = ""
-                                    },
-                                    modifier = Modifier
-                                        .align(Alignment.Center)
-                                        .size(24.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.ArrowBack,
-                                        contentDescription = "Back",
-                                        modifier = Modifier.align(Alignment.CenterStart)
-                                    )
-                                }
-                            },
-                            placeholder = {
-                                Text(
-                                    text = "Найти блюдо",
-                                    fontSize = 16.sp,
-                                    modifier = Modifier.align(Alignment.Center)
-                                )
-                            }
-                        )
-                    }
+//                    Box(
+//                        modifier = Modifier
+//                            .fillMaxWidth()
+//                            .height(68.dp)
+//                            .background(Color(0xFFFFFFFF))
+//                    ) {
+//                        TextField(
+//                            value = searchText,
+//                            modifier = Modifier
+//                                .align(Alignment.CenterStart)
+//                                .fillMaxHeight()
+//                                .padding(top = 16.dp),
+//                            onValueChange = { searchText = it },
+//                            colors = TextFieldDefaults.textFieldColors(
+//                                backgroundColor = Color(0xFFFFFFFF),
+//                                placeholderColor = Color(0xFF888D91),
+//                                leadingIconColor = colorResource(R.color.button),
+//                                textColor = Color.Black,
+//                                focusedIndicatorColor = Color.Transparent,
+//                                unfocusedIndicatorColor = Color.Transparent,
+//                                cursorColor = Color(0xFF888D91)
+//                            ),
+//                            leadingIcon = {
+//                                IconButton(
+//                                    onClick = {
+//                                        isSearchActive = false
+//                                        searchText = ""
+//                                    },
+//                                    modifier = Modifier
+//                                        .align(Alignment.Center)
+//                                        .size(24.dp)
+//                                ) {
+//                                    Icon(
+//                                        imageVector = Icons.Default.ArrowBack,
+//                                        contentDescription = "Back",
+//                                        modifier = Modifier.align(Alignment.CenterStart)
+//                                    )
+//                                }
+//                            },
+//                            placeholder = {
+//                                Text(
+//                                    text = "Найти блюдо",
+//                                    fontSize = 16.sp,
+//                                    modifier = Modifier.align(Alignment.Center)
+//                                )
+//                            }
+//                        )
+//                    }
                 } else {
+
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -225,7 +226,7 @@ fun CatalogueScreen(
                             )
                             .border(
                                 width = 1.dp,
-                                color = MaterialTheme.colors.onSurface.copy(alpha = 0.12f),
+                                color = Color(0xFFE0E0E0), // Светло-серый
                                 shape = RoundedCornerShape(28.dp)
                             ),
                         verticalAlignment = Alignment.CenterVertically
@@ -259,6 +260,7 @@ fun CatalogueScreen(
 
                     // Специальные предложения с автоматическим скрытием
                     if (isSpecialOffersVisible) {
+
                         LazyRow(
                             modifier = Modifier.padding(vertical = 8.dp)
                         ) {

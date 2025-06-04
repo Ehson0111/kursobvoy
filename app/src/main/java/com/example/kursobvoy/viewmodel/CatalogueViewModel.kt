@@ -11,7 +11,7 @@ import com.example.kursobvoy.network.ClassificationApi
 //import com.example.kursobvoy.viewmodel.ViewHistoryViewModel
 import kotlinx.coroutines.launch
 class CatalogueViewModel : ViewModel() {
-    private var _selectedFilters by mutableStateOf<Set<Int>>(emptySet())
+      private var _selectedFilters by mutableStateOf<Set<Int>>(emptySet())
 //    val selectedFilters: Set<Int>
 //        get() = _selectedFilters
 
@@ -66,8 +66,9 @@ class CatalogueViewModel : ViewModel() {
         Log.d("CatalogueViewModel", "Особая категория: ${_specialCategory}")
     }
     // Классифицируем все продукты при загрузке
+
     fun classifyAllProducts(products: List<Product>) {
-        viewModelScope.launch {// то область корутин, привязанная к жизненному циклу ViewModel.
+        viewModelScope.launch {
             products.forEach { product ->
                 if (productClassifications[product.id] == null) {
                     try {
@@ -83,6 +84,7 @@ class CatalogueViewModel : ViewModel() {
             }
         }
     }
+
 
     // Классифицируем один продукт
     fun classifyProduct(product: Product) {
@@ -137,6 +139,11 @@ class CatalogueViewModel : ViewModel() {
     // Получаем продукты для особой категории
     fun getProductsForSpecialCategory(): List<Int> {
         val specialCategory = _specialCategory ?: return emptyList()
-        return productClassifications.filter { it.value == specialCategory }.keys.toList()
+        return productClassifications
+            .filter { it.value == specialCategory }
+            .keys
+            .shuffled()
+            .toList()
     }
- }
+
+}

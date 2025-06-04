@@ -133,6 +133,7 @@ dependencies {
     implementation(libs.firebase.database.ktx)
     implementation(libs.androidx.media3.common.ktx)
     implementation(libs.play.services.location)
+    implementation(libs.androidx.ui.test.android)
 
     // Preview
     debugImplementation("androidx.compose.ui:ui-tooling:1.5.1")

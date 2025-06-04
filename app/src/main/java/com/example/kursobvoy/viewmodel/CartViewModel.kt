@@ -16,9 +16,11 @@ class CartViewModel(private val catalogueViewModel: CatalogueViewModel) : ViewMo
 
 //        val cart = mutableStateMapOf<Product, Int>()
 
+
     fun addToCart(product: Product, count: Int) {
-        val currentCount = _cart[product] ?: 0
-        val newCount = (currentCount + count).coerceAtLeast(0)
+        val currentCount = _cart[product] ?: 0 //Если продукта нет в корзине, возвращается 0 (оператор ?: — Elvis-оператор).
+//        val newCount = (currentCount + count).coerceAtLeast(0)
+        val newCount = maxOf(currentCount + count, 0)
 
         val newCart = if (newCount > 0) {
             _cart.toMutableMap().apply { put(product, newCount) }

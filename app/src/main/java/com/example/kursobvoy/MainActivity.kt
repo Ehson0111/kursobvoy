@@ -1,5 +1,6 @@
 package com.example.kursobvoy
 
+import SignUp
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
@@ -43,11 +44,18 @@ class MainActivity : ComponentActivity() {
 
 
             // После загрузки продуктов запускается их классификация через CatalogueViewModel
+//            LaunchedEffect(products.value) {
+//                if (products.value.isNotEmpty()) {
+//                    catalogueViewModel.classifyAllProducts(products.value)
+//                }
+//            }
+
             LaunchedEffect(products.value) {
                 if (products.value.isNotEmpty()) {
                     catalogueViewModel.classifyAllProducts(products.value)
                 }
             }
+
 
             App(categories.value, products.value, error.value, isLoading.value, catalogueViewModel)
         }
