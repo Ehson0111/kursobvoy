@@ -1,5 +1,6 @@
 package com.example.kursobvoy.Screens
 
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -38,8 +39,10 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.*
 import androidx.compose.material.*
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.kursobvoy.R
 
 @Composable
 fun CartScreen(navController: NavController, cartViewModel: CartViewModel) {
@@ -48,8 +51,9 @@ fun CartScreen(navController: NavController, cartViewModel: CartViewModel) {
     val saleCount: Int = cart.entries.sumOf { (product, count) ->
         (product.price_old?.times(count) ?: product.price_current.times(count)) / 100
     }
-// Обновление получения cartItems
-//    val cartItems = cartViewModel.cart.value.entries.toList()
+
+    Log.d("CartScreen", "Cart: $cart, Total cost: $totalCost")
+
     AppTheme {
         Scaffold(
             topBar = {
@@ -71,19 +75,19 @@ fun CartScreen(navController: NavController, cartViewModel: CartViewModel) {
                     backgroundColor = Color.White
                 )
             }
-        ) {
-            it
-            if (totalCost != 0) {
+        ) { paddingValues ->
+            if (totalCost != 0 && cart.isNotEmpty()) {
                 val cartItems = cart.entries.toList()
-                val visibleCartItems = cartItems.filter { (_, itemCount) -> itemCount >= 1 }
+                Log.d("CartScreen", "Cart items: $cartItems")
 
                 LazyVerticalGrid(
                     GridCells.Adaptive(minSize = 340.dp),
                     modifier = Modifier
                         .fillMaxSize()
+                        .padding(paddingValues)
                         .padding(bottom = 72.dp)
                 ) {
-                    itemsIndexed(visibleCartItems) { _, (product, itemCount) ->
+                    itemsIndexed(cartItems) { _, (product, itemCount) ->
                         CartItem(
                             product = product,
                             itemCount = itemCount,
@@ -104,7 +108,6 @@ fun CartScreen(navController: NavController, cartViewModel: CartViewModel) {
                             .fillMaxWidth()
                             .background(Color.White)
                     ) {
-
                         Button(
                             onClick = {
                                 navController.navigate("celebrate")
@@ -113,8 +116,8 @@ fun CartScreen(navController: NavController, cartViewModel: CartViewModel) {
                                 .fillMaxWidth()
                                 .height(56.dp)
                                 .padding(start = 16.dp, end = 16.dp)
-                                .background(Color(0xFFF15412), RoundedCornerShape(8.dp)),
-                            colors = ButtonDefaults.buttonColors(backgroundColor = Color(0xFFF15412)),
+                                .background(color = colorResource(R.color.button), RoundedCornerShape(8.dp)),
+                            colors = ButtonDefaults.buttonColors(colorResource(R.color.button)),
                             elevation = null,
                             shape = RoundedCornerShape(8.dp)
                         ) {
@@ -137,11 +140,11 @@ fun CartScreen(navController: NavController, cartViewModel: CartViewModel) {
                         }
                     }
                 }
-
             } else {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
+                        .padding(paddingValues)
                 ) {
                     Text(
                         modifier = Modifier
